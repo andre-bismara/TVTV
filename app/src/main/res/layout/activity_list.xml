@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:listSelector="@drawable/list_selector" />
+        android:tag="sel" />
     <TextView
         android:id="@+id/hintText"
         android:layout_width="match_parent"

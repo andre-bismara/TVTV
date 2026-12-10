@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 /** Applies the chosen language and color scheme and prepares favorites / history storage. */
 public class BaseActivity extends Activity {
@@ -18,6 +19,12 @@ public class BaseActivity extends Activity {
         super.onCreate(savedInstanceState);
         Library.init(this);
         Session.loadSort(this);
+    }
+
+    @Override
+    public void setContentView(int layoutResID) {
+        super.setContentView(layoutResID);
+        ThemeHelper.styleTree(this, getWindow().getDecorView());
     }
 
     /** Rebuilds the screens after a language or theme change. */

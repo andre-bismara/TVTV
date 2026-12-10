@@ -48,4 +48,32 @@ public final class ThemeHelper {
         double b = bg & 0xFF;
         return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0 > 0.6 ? 0xFF000000 : 0xFFFFFFFF;
     }
+
+    /** Selector built in code from the theme colors (views tagged "sel"). */
+    public static void styleTree(Context c, android.view.View v) {
+        if ("sel".equals(v.getTag())) {
+            int foc = color(c, R.attr.selFocused), pre = color(c, R.attr.selPressed);
+            android.graphics.drawable.StateListDrawable d = new android.graphics.drawable.StateListDrawable();
+            d.addState(new int[]{android.R.attr.state_pressed}, new android.graphics.drawable.ColorDrawable(pre));
+            d.addState(new int[]{android.R.attr.state_focused}, new android.graphics.drawable.ColorDrawable(foc));
+            d.addState(new int[]{android.R.attr.state_selected}, new android.graphics.drawable.ColorDrawable(foc));
+            if (v instanceof android.widget.AbsListView) {
+                ((android.widget.AbsListView) v).setSelector(d);
+            } else {
+                d.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0));
+                v.setBackground(d);
+            }
+            if (v instanceof android.widget.ImageView) {
+                TypedValue tv = new TypedValue();
+                c.getTheme().resolveAttribute(android.R.attr.textColorPrimary, tv, true);
+                int col = tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT
+                        ? tv.data : c.getResources().getColor(tv.resourceId, c.getTheme());
+                ((android.widget.ImageView) v).setColorFilter(col);
+            }
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) styleTree(c, g.getChildAt(i));
+        }
+    }
 }

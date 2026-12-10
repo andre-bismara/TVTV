@@ -25,7 +25,7 @@ ExoPlayer now lives in https://github.com/androidx/media and is pulled in as a M
 
 Latest APK: https://github.com/andre-bismara/TVTV/releases/latest/download/TVTV.apk
 (release page: https://github.com/andre-bismara/TVTV/releases/tag/latest).
-Versioned releases: https://github.com/andre-bismara/TVTV/releases (current: v1.4).
+Versioned releases: https://github.com/andre-bismara/TVTV/releases (current: v1.4.2).
 The repository is private, so you must be signed in to GitHub to download it.
 
 ## Build

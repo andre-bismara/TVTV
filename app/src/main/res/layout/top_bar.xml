@@ -54,22 +54,20 @@
             android:id="@+id/searchButton"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@drawable/list_selector"
+            android:tag="sel"
             android:contentDescription="@string/search"
             android:padding="14dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_search"
-            android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
             android:id="@+id/settingsButton"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@drawable/list_selector"
+            android:tag="sel"
             android:contentDescription="@string/settings"
             android:padding="14dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_settings"
-            android:tint="?android:attr/textColorPrimary" />
     </LinearLayout>
 </HorizontalScrollView>
