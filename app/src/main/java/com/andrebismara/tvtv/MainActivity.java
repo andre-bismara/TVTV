@@ -1,6 +1,11 @@
 package com.andrebismara.tvtv;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends BaseActivity {
+public class MainActivity extends BaseActivity implements Session.Listener {
     private static final int LIVE = 0;
     private static final int MOVIES = 1;
     private static final int SERIES = 2;
@@ -37,6 +42,10 @@ public class MainActivity extends BaseActivity {
     private TextView statusText;
     private Button sortButton;
 
+    private Button[] tabs;
+    private Drawable.ConstantState[] tabBackgrounds;
+    private ColorStateList[] tabTextColors;
+
     private final Handler epgHandler = new Handler(Looper.getMainLooper());
     private int epgToken = 0;
 
@@ -49,9 +58,11 @@ public class MainActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (Session.live == null && Session.movies == null && Session.series == null) {
-            // Process was restarted; go back through login (auto-login).
-            startActivity(new Intent(this, LoginActivity.class));
+        if (!Session.signedIn()) {
+            // Process was restarted: run the normal start-up (saved login + cache) again.
+            Intent i = new Intent(this, SplashActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
             finish();
             return;
         }
@@ -65,16 +76,21 @@ public class MainActivity extends BaseActivity {
         sortButton = findViewById(R.id.sortButton);
         EditText searchField = findViewById(R.id.searchField);
 
-        categoryAdapter = new ArrayAdapter<>(this, R.layout.list_item, categoryNames);
+        categoryAdapter = new ItemAdapter<>(this, categoryNames);
         categoryList.setAdapter(categoryAdapter);
-        channelAdapter = new ArrayAdapter<>(this, R.layout.list_item, visible);
+        channelAdapter = new ItemAdapter<>(this, visible);
         channelList.setAdapter(channelAdapter);
 
-        findViewById(R.id.liveButton).setOnClickListener(sectionClick(LIVE));
-        findViewById(R.id.moviesButton).setOnClickListener(sectionClick(MOVIES));
-        findViewById(R.id.seriesButton).setOnClickListener(sectionClick(SERIES));
-        findViewById(R.id.favButton).setOnClickListener(sectionClick(FAVORITES));
-        findViewById(R.id.continueButton).setOnClickListener(sectionClick(CONTINUE));
+        int[] ids = {R.id.liveButton, R.id.moviesButton, R.id.seriesButton, R.id.favButton, R.id.continueButton};
+        tabs = new Button[ids.length];
+        tabBackgrounds = new Drawable.ConstantState[ids.length];
+        tabTextColors = new ColorStateList[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            tabs[i] = findViewById(ids[i]);
+            tabBackgrounds[i] = tabs[i].getBackground().getConstantState();
+            tabTextColors[i] = tabs[i].getTextColors();
+            tabs[i].setOnClickListener(sectionClick(i));
+        }
         findViewById(R.id.searchButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -111,7 +127,7 @@ public class MainActivity extends BaseActivity {
                 Nav.open(MainActivity.this, visible, position, section == CONTINUE);
             }
         });
-        // Touch: long press. Fire TV remote: Menu button (see onKeyDown).
+        // Touch: long press on the title. Remote: hold OK (see dispatchKeyEvent) or the Menu button.
         channelList.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
@@ -151,6 +167,8 @@ public class MainActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         if (channelAdapter == null) return;
+        Session.listener = this;
+        Session.deliverPending();
         // Favorites / progress may have changed while another screen was open.
         if (section == FAVORITES || section == CONTINUE) {
             rebuildCategories();
@@ -160,6 +178,36 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (Session.listener == this) Session.listener = null;
+    }
+
+    // ------------------------------------------------------ background events
+
+    @Override
+    public void onListsUpdated() {
+        if (channelAdapter == null || isFinishing()) return;
+        rebuildCategories();
+        refresh();
+    }
+
+    @Override
+    public void onAuthFailed(String message) {
+        // The saved login stopped working: only now do we show the login screen.
+        Session.clear();
+        Cache.clear(getApplicationContext());
+        getSharedPreferences("tvtv", MODE_PRIVATE).edit().putBoolean("signed_in", false).apply();
+        Intent i = new Intent(this, LoginActivity.class);
+        i.putExtra("error", message != null ? message : getString(R.string.auth_failed));
+        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(i);
+        finish();
+    }
+
+    // --------------------------------------------------------------- tabs
+
     private View.OnClickListener sectionClick(final int s) {
         return new View.OnClickListener() {
             @Override
@@ -167,6 +215,36 @@ public class MainActivity extends BaseActivity {
                 selectSection(s);
             }
         };
+    }
+
+    /** The selected tab uses the accent color of the current theme, so it differs per color scheme. */
+    private void highlightTabs() {
+        float density = getResources().getDisplayMetrics().density;
+        int accent = ThemeHelper.color(this, android.R.attr.colorAccent);
+        int ring = ThemeHelper.color(this, android.R.attr.textColorPrimary);
+        int onAccent = ThemeHelper.contrastOn(accent);
+        for (int i = 0; i < tabs.length; i++) {
+            Button b = tabs[i];
+            if (i == section) {
+                GradientDrawable normal = new GradientDrawable();
+                normal.setColor(accent);
+                normal.setCornerRadius(4 * density);
+                GradientDrawable focused = new GradientDrawable();
+                focused.setColor(accent);
+                focused.setCornerRadius(4 * density);
+                focused.setStroke(Math.round(3 * density), ring);
+                StateListDrawable sl = new StateListDrawable();
+                sl.addState(new int[]{android.R.attr.state_focused}, focused);
+                sl.addState(new int[]{}, normal);
+                b.setBackground(sl);
+                b.setTextColor(onAccent);
+                b.setTypeface(null, Typeface.BOLD);
+            } else {
+                b.setBackground(tabBackgrounds[i].newDrawable(getResources()));
+                b.setTextColor(tabTextColors[i]);
+                b.setTypeface(null, Typeface.NORMAL);
+            }
+        }
     }
 
     private List<Channel> source() {
@@ -187,6 +265,7 @@ public class MainActivity extends BaseActivity {
     private void selectSection(final int s) {
         section = s;
         selectedGroup = allLabel;
+        highlightTabs();
         if (source() != null) {
             statusText.setText("");
             rebuildCategories();
@@ -194,12 +273,13 @@ public class MainActivity extends BaseActivity {
             channelList.requestFocus();
             return;
         }
-        // Xtream: movies and series are fetched on first use.
+        // Xtream: movies and series are fetched on first use, then kept in the cache.
         statusText.setText(R.string.loading);
         visible.clear();
         channelAdapter.notifyDataSetChanged();
         categoryNames.clear();
         categoryAdapter.notifyDataSetChanged();
+        final android.content.Context app = getApplicationContext();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -207,6 +287,7 @@ public class MainActivity extends BaseActivity {
                     final List<Channel> list = s == MOVIES
                             ? IptvClient.loadMovies(Session.server, Session.user, Session.pass)
                             : IptvClient.loadSeries(Session.server, Session.user, Session.pass);
+                    Cache.save(app, s == MOVIES ? "movies" : "series", list);
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -233,6 +314,8 @@ public class MainActivity extends BaseActivity {
             }
         }).start();
     }
+
+    // ---------------------------------------------------------- favorites, EPG
 
     private void toggleFavorite(int position) {
         if (position < 0 || position >= visible.size()) return;
@@ -276,6 +359,8 @@ public class MainActivity extends BaseActivity {
         }, 400);
     }
 
+    // ------------------------------------------------------------- lists
+
     private void rebuildCategories() {
         categoryNames.clear();
         categoryNames.add(allLabel);
@@ -301,7 +386,6 @@ public class MainActivity extends BaseActivity {
                 visible.add(c);
             }
         }
-        // Continue watching keeps "most recent first" unless the user picks a sort order.
         Session.applySort(visible);
         channelAdapter.notifyDataSetChanged();
         if (visible.isEmpty() && (section == FAVORITES || section == CONTINUE)) {
@@ -309,6 +393,21 @@ public class MainActivity extends BaseActivity {
         } else {
             statusText.setText(getString(R.string.items_count, visible.size()));
         }
+    }
+
+    // --------------------------------------------------------------- input
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (OkHold.handle(event, channelList, new OkHold.Callback() {
+            @Override
+            public void onHold(int position) {
+                toggleFavorite(position);
+            }
+        })) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

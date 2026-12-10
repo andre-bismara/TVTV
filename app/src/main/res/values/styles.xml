@@ -1,9 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/splash_bg</item>
-        <item name="android:colorBackground">@color/splash_bg</item>
-        <item name="android:statusBarColor">@color/splash_bg</item>
-        <item name="android:navigationBarColor">@color/splash_bg</item>
+    <style name="Theme.TVTV.Dark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF101418</item>
+        <item name="android:colorBackground">#FF101418</item>
+        <item name="android:statusBarColor">#FF101418</item>
+        <item name="android:navigationBarColor">#FF101418</item>
+        <item name="android:colorAccent">#FF42A5F5</item>
+        <item name="android:colorButtonNormal">#FF2C333A</item>
+        <item name="selFocused">#FF1976D2</item>
+        <item name="selPressed">#FF0D47A1</item>
+        <item name="statusColor">#FFFFC107</item>
+    </style>
+    <style name="Theme.TVTV.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF5F5F5</item>
+        <item name="android:colorBackground">#FFF5F5F5</item>
+        <item name="android:statusBarColor">#FFF5F5F5</item>
+        <item name="android:navigationBarColor">#FFF5F5F5</item>
+        <item name="android:colorAccent">#FF1976D2</item>
+        <item name="android:colorButtonNormal">#FFE0E0E0</item>
+        <item name="selFocused">#FF90CAF9</item>
+        <item name="selPressed">#FF64B5F6</item>
+        <item name="statusColor">#FFE65100</item>
+    </style>
+    <style name="Theme.TVTV.Amoled" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:colorAccent">#FFE53935</item>
+        <item name="android:colorButtonNormal">#FF1E1E1E</item>
+        <item name="selFocused">#FFB71C1C</item>
+        <item name="selPressed">#FF7F0000</item>
+        <item name="statusColor">#FFFF8A80</item>
+    </style>
+    <style name="Theme.TVTV.Ocean" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0B1F2E</item>
+        <item name="android:colorBackground">#FF0B1F2E</item>
+        <item name="android:statusBarColor">#FF0B1F2E</item>
+        <item name="android:navigationBarColor">#FF0B1F2E</item>
+        <item name="android:colorAccent">#FF26C6DA</item>
+        <item name="android:colorButtonNormal">#FF17384D</item>
+        <item name="selFocused">#FF00838F</item>
+        <item name="selPressed">#FF006064</item>
+        <item name="statusColor">#FF80DEEA</item>
+    </style>
+    <style name="Theme.TVTV.Forest" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0F1F14</item>
+        <item name="android:colorBackground">#FF0F1F14</item>
+        <item name="android:statusBarColor">#FF0F1F14</item>
+        <item name="android:navigationBarColor">#FF0F1F14</item>
+        <item name="android:colorAccent">#FF66BB6A</item>
+        <item name="android:colorButtonNormal">#FF1F3D27</item>
+        <item name="selFocused">#FF2E7D32</item>
+        <item name="selPressed">#FF1B5E20</item>
+        <item name="statusColor">#FFC5E1A5</item>
+    </style>
+    <style name="Theme.TVTV.Sunset" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF2A1220</item>
+        <item name="android:colorBackground">#FF2A1220</item>
+        <item name="android:statusBarColor">#FF2A1220</item>
+        <item name="android:navigationBarColor">#FF2A1220</item>
+        <item name="android:colorAccent">#FFFF7043</item>
+        <item name="android:colorButtonNormal">#FF4A2238</item>
+        <item name="selFocused">#FFD84315</item>
+        <item name="selPressed">#FFBF360C</item>
+        <item name="statusColor">#FFFFCC80</item>
     </style>
 </resources>

@@ -56,4 +56,18 @@
     <string name="sort_default">Default</string>
     <string name="sort_az">A to Z</string>
     <string name="sort_za">Z to A</string>
+    <string name="fav_hint">Hold OK on the remote, or long-press a title, to add it to Favorites</string>
+    <string name="theme_fmt">Theme: %1$s</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_amoled">Black (AMOLED)</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_sunset">Sunset</string>
+    <string name="refresh_lists">Update lists now</string>
+    <string name="refresh_started">Updating lists...</string>
+    <string name="refresh_done">Lists updated</string>
+    <string name="refresh_failed">Could not update lists</string>
+    <string name="auth_failed">Login failed. Please sign in again.</string>
 </resources>

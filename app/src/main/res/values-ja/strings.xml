@@ -54,4 +54,18 @@
     <string name="sort_default">標準</string>
     <string name="sort_az">A→Z</string>
     <string name="sort_za">Z→A</string>
+    <string name="fav_hint">リモコンのOKボタン、またはタイトルを長押しすると、お気に入りに追加できます</string>
+    <string name="theme_fmt">テーマ：%1$s</string>
+    <string name="theme_title">テーマ</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_amoled">ブラック (AMOLED)</string>
+    <string name="theme_ocean">オーシャン</string>
+    <string name="theme_forest">フォレスト</string>
+    <string name="theme_sunset">サンセット</string>
+    <string name="refresh_lists">今すぐリストを更新</string>
+    <string name="refresh_started">リストを更新中...</string>
+    <string name="refresh_done">リストを更新しました</string>
+    <string name="refresh_failed">リストを更新できませんでした</string>
+    <string name="auth_failed">ログインに失敗しました。もう一度ログインしてください。</string>
 </resources>

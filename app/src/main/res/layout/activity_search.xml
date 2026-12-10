@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
-        android:textColor="#FFC107"
+        android:textColor="?attr/statusColor"
         android:textSize="16sp" />
 
     <ListView
@@ -47,4 +47,12 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:listSelector="@drawable/list_selector" />
+    <TextView
+        android:id="@+id/hintText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:text="@string/fav_hint"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="12sp" />
 </LinearLayout>

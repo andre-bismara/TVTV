@@ -54,4 +54,18 @@
     <string name="sort_default">Predeterminado</string>
     <string name="sort_az">A a Z</string>
     <string name="sort_za">Z a A</string>
+    <string name="fav_hint">Mantén pulsado OK en el mando, o pulsa largo sobre el título, para añadirlo a Favoritos</string>
+    <string name="theme_fmt">Tema: %1$s</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_amoled">Negro (AMOLED)</string>
+    <string name="theme_ocean">Océano</string>
+    <string name="theme_forest">Bosque</string>
+    <string name="theme_sunset">Atardecer</string>
+    <string name="refresh_lists">Actualizar listas ahora</string>
+    <string name="refresh_started">Actualizando listas...</string>
+    <string name="refresh_done">Listas actualizadas</string>
+    <string name="refresh_failed">No se pudieron actualizar las listas</string>
+    <string name="auth_failed">No se pudo iniciar sesión. Inicia sesión de nuevo.</string>
 </resources>

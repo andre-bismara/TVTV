@@ -54,4 +54,18 @@
     <string name="sort_default">默认</string>
     <string name="sort_az">A 到 Z</string>
     <string name="sort_za">Z 到 A</string>
+    <string name="fav_hint">长按遥控器上的 OK 键，或长按标题，即可添加到收藏</string>
+    <string name="theme_fmt">主题：%1$s</string>
+    <string name="theme_title">主题</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_amoled">纯黑（AMOLED）</string>
+    <string name="theme_ocean">海洋</string>
+    <string name="theme_forest">森林</string>
+    <string name="theme_sunset">日落</string>
+    <string name="refresh_lists">立即更新列表</string>
+    <string name="refresh_started">正在更新列表...</string>
+    <string name="refresh_done">列表已更新</string>
+    <string name="refresh_failed">无法更新列表</string>
+    <string name="auth_failed">登录失败，请重新登录。</string>
 </resources>

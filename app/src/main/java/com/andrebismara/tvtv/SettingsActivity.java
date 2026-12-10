@@ -13,6 +13,7 @@ import android.widget.Toast;
 public class SettingsActivity extends BaseActivity {
     private SharedPreferences prefs;
     private Button languageButton;
+    private Button themeButton;
     private Button formatButton;
     private Button sortButton;
 
@@ -23,7 +24,9 @@ public class SettingsActivity extends BaseActivity {
         prefs = getSharedPreferences("tvtv", MODE_PRIVATE);
 
         languageButton = findViewById(R.id.languageButton);
+        themeButton = findViewById(R.id.themeButton);
         formatButton = findViewById(R.id.formatButton);
+        sortButton = findViewById(R.id.sortButton);
         refreshLabels();
 
         languageButton.setOnClickListener(new View.OnClickListener() {
@@ -37,15 +40,28 @@ public class SettingsActivity extends BaseActivity {
                                     public void onClick(DialogInterface dialog, int which) {
                                         dialog.dismiss();
                                         LocaleHelper.save(SettingsActivity.this, LocaleHelper.CODES[which]);
-                                        // Rebuild the screens so every text uses the new language.
-                                        boolean signedIn = Session.live != null
-                                                || Session.movies != null || Session.series != null;
-                                        Intent i = new Intent(SettingsActivity.this,
-                                                signedIn ? MainActivity.class : LoginActivity.class);
-                                        i.putExtra("noauto", true);
-                                        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                                        startActivity(i);
-                                        finish();
+                                        restartUi();
+                                    }
+                                })
+                        .show();
+            }
+        });
+        themeButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String[] names = new String[ThemeHelper.NAMES.length];
+                for (int i = 0; i < names.length; i++) {
+                    names[i] = getString(ThemeHelper.NAMES[i]);
+                }
+                new AlertDialog.Builder(SettingsActivity.this, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle(R.string.theme_title)
+                        .setSingleChoiceItems(names, ThemeHelper.currentIndex(SettingsActivity.this),
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        dialog.dismiss();
+                                        ThemeHelper.save(SettingsActivity.this, which);
+                                        restartUi();
                                     }
                                 })
                         .show();
@@ -58,13 +74,33 @@ public class SettingsActivity extends BaseActivity {
                 refreshLabels();
             }
         });
-        sortButton = findViewById(R.id.sortButton);
-        sortButton.setText(Session.sortLabel(this));
         sortButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Session.nextSort(SettingsActivity.this);
-                sortButton.setText(Session.sortLabel(SettingsActivity.this));
+                refreshLabels();
+            }
+        });
+        findViewById(R.id.refreshButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!Session.signedIn()) return;
+                Toast.makeText(SettingsActivity.this, R.string.refresh_started, Toast.LENGTH_SHORT).show();
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        final boolean ok = Loader.refreshNow(SettingsActivity.this);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(SettingsActivity.this,
+                                        ok ? R.string.refresh_done : R.string.refresh_failed,
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                        if (ok) Session.postUpdated();
+                    }
+                }).start();
             }
         });
         findViewById(R.id.clearHistoryButton).setOnClickListener(new View.OnClickListener() {
@@ -85,8 +121,9 @@ public class SettingsActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 Session.clear();
+                Cache.clear(getApplicationContext());
+                prefs.edit().putBoolean("signed_in", false).apply();
                 Intent i = new Intent(SettingsActivity.this, LoginActivity.class);
-                i.putExtra("noauto", true);
                 i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
             }
@@ -103,8 +140,10 @@ public class SettingsActivity extends BaseActivity {
 
     private void refreshLabels() {
         languageButton.setText(getString(R.string.language_fmt, LocaleHelper.NAMES[LocaleHelper.currentIndex(this)]));
+        themeButton.setText(getString(R.string.theme_fmt, getString(ThemeHelper.NAMES[ThemeHelper.currentIndex(this)])));
         boolean ts = prefs.getBoolean("live_ts", false);
         formatButton.setText(getString(R.string.live_format_fmt,
                 getString(ts ? R.string.format_ts : R.string.format_hls)));
+        sortButton.setText(Session.sortLabel(this));
     }
 }

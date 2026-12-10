@@ -1,6 +1,8 @@
 package com.andrebismara.tvtv;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +34,64 @@ public final class Session {
         movies = null;
         series = null;
     }
+
+    public static boolean signedIn() {
+        return live != null || movies != null || series != null;
+    }
+
+    // ------------------------------------------- background events for the home screen
+
+    public interface Listener {
+        void onListsUpdated();
+
+        void onAuthFailed(String message);
+    }
+
+    private static final Handler UI = new Handler(Looper.getMainLooper());
+    public static Listener listener;
+    private static boolean pendingUpdated;
+    private static boolean pendingAuthFailed;
+    private static String pendingAuthMessage;
+
+    public static void postUpdated() {
+        UI.post(new Runnable() {
+            @Override
+            public void run() {
+                if (listener != null) listener.onListsUpdated();
+                else pendingUpdated = true;
+            }
+        });
+    }
+
+    public static void postAuthFailed(final String message) {
+        UI.post(new Runnable() {
+            @Override
+            public void run() {
+                if (listener != null) {
+                    listener.onAuthFailed(message);
+                } else {
+                    pendingAuthFailed = true;
+                    pendingAuthMessage = message;
+                }
+            }
+        });
+    }
+
+    /** Delivers events that arrived while the home screen was not in front. */
+    public static void deliverPending() {
+        if (listener == null) return;
+        if (pendingAuthFailed) {
+            pendingAuthFailed = false;
+            listener.onAuthFailed(pendingAuthMessage);
+            return;
+        }
+        if (pendingUpdated) {
+            pendingUpdated = false;
+            listener.onListsUpdated();
+        }
+    }
+
+    // --------------------------------------------------------------------- sorting
 
     public static void loadSort(Context c) {
         sortMode = c.getApplicationContext().getSharedPreferences("tvtv", Context.MODE_PRIVATE).getInt("sort", 0);

@@ -59,9 +59,10 @@ public class LoginActivity extends BaseActivity {
             }
         });
 
-        boolean noAuto = getIntent().getBooleanExtra("noauto", false);
-        if (!noAuto && prefs.getString("server", "").length() > 0) {
-            doLogin();
+        // The splash screen already tried the saved login; show why it failed.
+        String error = getIntent().getStringExtra("error");
+        if (error != null && !error.isEmpty()) {
+            statusText.setText(getString(R.string.error_fmt, error));
         }
     }
 
@@ -108,6 +109,18 @@ public class LoginActivity extends BaseActivity {
                         live = IptvClient.loadLive(server, user, pass);
                         // Movies and series are loaded on demand (they can be very large).
                     }
+                    // Fresh login: replace whatever was cached for a previous account.
+                    Cache.clear(getApplicationContext());
+                    prefs.edit()
+                            .putBoolean("m3u", m3u)
+                            .putString("server", server)
+                            .putString("user", user)
+                            .apply();
+                    Cache.save(getApplicationContext(), "live", live);
+                    if (movies != null) Cache.save(getApplicationContext(), "movies", movies);
+                    if (series != null) Cache.save(getApplicationContext(), "series", series);
+                    Cache.markAccount(getApplicationContext());
+                    Cache.touch(getApplicationContext());
                     final List<Channel> fLive = live;
                     final List<Channel> fMovies = movies;
                     final List<Channel> fSeries = series;
@@ -119,6 +132,7 @@ public class LoginActivity extends BaseActivity {
                                     .putString("server", server)
                                     .putString("user", user)
                                     .putString("pass", pass)
+                                    .putBoolean("signed_in", true)
                                     .apply();
                             Session.m3u = m3u;
                             Session.server = server;

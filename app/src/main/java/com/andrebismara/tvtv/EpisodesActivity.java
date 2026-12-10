@@ -30,7 +30,7 @@ public class EpisodesActivity extends BaseActivity {
         ((TextView) findViewById(R.id.titleText)).setText(seriesName);
         statusText = findViewById(R.id.statusText);
         listView = findViewById(R.id.listView);
-        adapter = new ArrayAdapter<>(this, R.layout.list_item, episodes);
+        adapter = new ItemAdapter<>(this, episodes);
         listView.setAdapter(adapter);
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -94,6 +94,22 @@ public class EpisodesActivity extends BaseActivity {
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("index", position);
         startActivity(i);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (OkHold.handle(event, listView, new OkHold.Callback() {
+            @Override
+            public void onHold(int position) {
+                if (position < episodes.size()) {
+                    Nav.toggleFavorite(EpisodesActivity.this, episodes.get(position));
+                    adapter.notifyDataSetChanged();
+                }
+            }
+        })) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

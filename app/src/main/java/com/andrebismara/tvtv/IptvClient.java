@@ -28,6 +28,13 @@ public final class IptvClient {
 
     private IptvClient() {}
 
+    /** Credentials rejected by the server (as opposed to a network problem). */
+    public static class AuthException extends IOException {
+        public AuthException(String message) {
+            super(message);
+        }
+    }
+
     public static String normalizeBase(String server) {
         String s = server.trim();
         if (!s.startsWith("http://") && !s.startsWith("https://")) {
@@ -86,11 +93,11 @@ public final class IptvClient {
         JSONObject info = new JSONObject(http(api(server, user, pass)));
         JSONObject userInfo = info.optJSONObject("user_info");
         if (userInfo == null || !"1".equals(userInfo.optString("auth"))) {
-            throw new IOException("Invalid username or password");
+            throw new AuthException("Invalid username or password");
         }
         String status = userInfo.optString("status", "Active");
         if (status.length() > 0 && !"Active".equalsIgnoreCase(status)) {
-            throw new IOException("Account status: " + status);
+            throw new AuthException("Account status: " + status);
         }
     }
 
@@ -125,9 +132,29 @@ public final class IptvClient {
         return out;
     }
 
-    /** Current and upcoming programs of a live channel (Xtream short EPG). */
+    private static final Map<String, Object[]> EPG_CACHE = new HashMap<>();
+    private static final long EPG_TTL_MS = 5 * 60 * 1000L;
+
+    /** Current and upcoming programs of a live channel (Xtream short EPG), cached for a few minutes. */
+    @SuppressWarnings("unchecked")
     public static List<EpgItem> loadEpg(String server, String user, String pass,
                                         String streamId, int limit) throws Exception {
+        String cacheKey = streamId + "/" + limit;
+        synchronized (EPG_CACHE) {
+            Object[] hit = EPG_CACHE.get(cacheKey);
+            if (hit != null && System.currentTimeMillis() - (Long) hit[0] < EPG_TTL_MS) {
+                return (List<EpgItem>) hit[1];
+            }
+        }
+        List<EpgItem> fresh = fetchEpg(server, user, pass, streamId, limit);
+        synchronized (EPG_CACHE) {
+            EPG_CACHE.put(cacheKey, new Object[]{System.currentTimeMillis(), fresh});
+        }
+        return fresh;
+    }
+
+    private static List<EpgItem> fetchEpg(String server, String user, String pass,
+                                          String streamId, int limit) throws Exception {
         String url = api(server, user, pass) + "&action=get_short_epg&stream_id=" + enc(streamId)
                 + "&limit=" + limit;
         JSONObject o = new JSONObject(http(url));

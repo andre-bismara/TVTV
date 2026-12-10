@@ -54,4 +54,18 @@
     <string name="sort_default">기본</string>
     <string name="sort_az">가나다순</string>
     <string name="sort_za">가나다 역순</string>
+    <string name="fav_hint">리모컨의 OK 버튼을 길게 누르거나 제목을 길게 눌러 즐겨찾기에 추가하세요</string>
+    <string name="theme_fmt">테마: %1$s</string>
+    <string name="theme_title">테마</string>
+    <string name="theme_dark">다크</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_amoled">블랙 (AMOLED)</string>
+    <string name="theme_ocean">오션</string>
+    <string name="theme_forest">포레스트</string>
+    <string name="theme_sunset">선셋</string>
+    <string name="refresh_lists">목록 지금 업데이트</string>
+    <string name="refresh_started">목록 업데이트 중...</string>
+    <string name="refresh_done">목록이 업데이트되었습니다</string>
+    <string name="refresh_failed">목록을 업데이트할 수 없습니다</string>
+    <string name="auth_failed">로그인에 실패했습니다. 다시 로그인하세요.</string>
 </resources>

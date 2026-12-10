@@ -54,4 +54,18 @@
     <string name="sort_default">Padrão</string>
     <string name="sort_az">A a Z</string>
     <string name="sort_za">Z a A</string>
+    <string name="fav_hint">Segure o botão OK no controle ou em cima do título para adicionar aos Favoritos</string>
+    <string name="theme_fmt">Tema: %1$s</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_amoled">Preto (AMOLED)</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_forest">Floresta</string>
+    <string name="theme_sunset">Pôr do sol</string>
+    <string name="refresh_lists">Atualizar listas agora</string>
+    <string name="refresh_started">Atualizando listas...</string>
+    <string name="refresh_done">Listas atualizadas</string>
+    <string name="refresh_failed">Não foi possível atualizar as listas</string>
+    <string name="auth_failed">Falha no login. Entre novamente.</string>
 </resources>

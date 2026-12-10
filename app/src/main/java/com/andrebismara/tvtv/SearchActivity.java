@@ -37,7 +37,7 @@ public class SearchActivity extends BaseActivity {
         listView = findViewById(R.id.listView);
         sortButton = findViewById(R.id.sortButton);
 
-        adapter = new ArrayAdapter<>(this, R.layout.list_item, results);
+        adapter = new ItemAdapter<>(this, results);
         listView.setAdapter(adapter);
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -90,6 +90,7 @@ public class SearchActivity extends BaseActivity {
                 try {
                     if (Session.movies == null) {
                         Session.movies = IptvClient.loadMovies(Session.server, Session.user, Session.pass);
+                        Cache.save(getApplicationContext(), "movies", Session.movies);
                     }
                 } catch (Exception ignored) {
                     // keep going; live results still work
@@ -97,6 +98,7 @@ public class SearchActivity extends BaseActivity {
                 try {
                     if (Session.series == null) {
                         Session.series = IptvClient.loadSeries(Session.server, Session.user, Session.pass);
+                        Cache.save(getApplicationContext(), "series", Session.series);
                     }
                 } catch (Exception ignored) {
                     // keep going
@@ -137,6 +139,22 @@ public class SearchActivity extends BaseActivity {
         adapter.notifyDataSetChanged();
         String count = getString(R.string.items_count, results.size());
         statusText.setText(loadingVod ? count + "  -  " + getString(R.string.search_loading) : count);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (OkHold.handle(event, listView, new OkHold.Callback() {
+            @Override
+            public void onHold(int position) {
+                if (position < results.size()) {
+                    Nav.toggleFavorite(SearchActivity.this, results.get(position));
+                    adapter.notifyDataSetChanged();
+                }
+            }
+        })) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

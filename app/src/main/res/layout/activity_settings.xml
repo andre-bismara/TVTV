@@ -28,6 +28,12 @@
             android:textSize="20sp" />
 
         <Button
+            android:id="@+id/themeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="20sp" />
+
+        <Button
             android:id="@+id/formatButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -37,6 +43,13 @@
             android:id="@+id/sortButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/refreshButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/refresh_lists"
             android:textSize="20sp" />
 
         <Button
