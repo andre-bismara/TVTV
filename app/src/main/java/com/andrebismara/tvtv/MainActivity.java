@@ -229,6 +229,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
                 GradientDrawable normal = new GradientDrawable();
                 normal.setColor(accent);
                 normal.setCornerRadius(4 * density);
+                normal.setStroke(Math.round(3 * density), ring);
                 GradientDrawable focused = new GradientDrawable();
                 focused.setColor(accent);
                 focused.setCornerRadius(4 * density);
