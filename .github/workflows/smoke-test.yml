@@ -56,6 +56,13 @@ jobs:
             adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1
             for i in 1 2 3 4; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
             adb exec-out screencap -p > screen_list.png
+            adb shell input keyevent KEYCODE_DPAD_LEFT; sleep 1
+            adb shell input keyevent KEYCODE_DPAD_UP; sleep 1
+            adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 8
+            for i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
+            adb exec-out screencap -p > screen_movies.png
+            echo "POSTER REQUESTS: $(grep -c IMG mock.log)"
             adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 6
             adb exec-out screencap -p > screen_play.png
             adb shell input keyevent KEYCODE_DPAD_UP; sleep 2
@@ -79,3 +86,4 @@ jobs:
             screen_list.png
             screen_play.png
             mock.log
+            screen_movies.png
