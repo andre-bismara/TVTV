@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_xtream">Mode: Xtream Codes (press to switch)</string>
+    <string name="mode_m3u">Mode: M3U playlist URL (press to switch)</string>
+    <string name="hint_server">Server URL (http://host:port)</string>
+    <string name="hint_m3u">M3U playlist URL</string>
+    <string name="hint_user">Username</string>
+    <string name="hint_pass">Password</string>
+    <string name="login">Login</string>
+    <string name="fill_all">Please fill in all fields</string>
+    <string name="loading">Loading...</string>
+    <string name="error_fmt">Error: %1$s</string>
+    <string name="live_tv">Live TV</string>
+    <string name="movies">Movies</string>
+    <string name="series">Series</string>
+    <string name="favorites">Favorites</string>
+    <string name="continue_watching">Continue</string>
+    <string name="search">Search</string>
+    <string name="settings">Settings</string>
+    <string name="logout">Logout</string>
+    <string name="all">All</string>
+    <string name="items_count">%1$d items</string>
+    <string name="loading_episodes">Loading episodes...</string>
+    <string name="no_episodes">No episodes found</string>
+    <string name="now">Now</string>
+    <string name="next">Next</string>
+    <string name="no_epg">No program guide for this channel</string>
+    <string name="epg_xtream_only">Program guide is only available with Xtream Codes</string>
+    <string name="epg_loading">Loading guide...</string>
+    <string name="playback_error">Playback error: %1$s</string>
+    <string name="no_title">(no title)</string>
+    <string name="search_hint_all">Search live TV, movies and series</string>
+    <string name="search_loading">Loading movies and series...</string>
+    <string name="search_min">Type at least 2 letters</string>
+    <string name="tag_live">Live</string>
+    <string name="tag_movie">Movie</string>
+    <string name="tag_series">Series</string>
+    <string name="settings_title">Settings</string>
+    <string name="language">Language</string>
+    <string name="language_fmt">Language: %1$s</string>
+    <string name="live_format_fmt">Live stream format: %1$s</string>
+    <string name="format_hls" translatable="false">HLS (m3u8)</string>
+    <string name="format_ts" translatable="false">MPEG-TS</string>
+    <string name="clear_history">Clear continue watching</string>
+    <string name="clear_favorites">Clear favorites</string>
+    <string name="version_fmt">Version %1$s</string>
+    <string name="fav_added">Added to favorites</string>
+    <string name="fav_removed">Removed from favorites</string>
+    <string name="fav_button">Favorite</string>
+    <string name="prev_channel">Previous</string>
+    <string name="next_channel">Next</string>
+    <string name="play_pause">Play/Pause</string>
+    <string name="resuming_fmt">Resuming at %1$s</string>
+    <string name="empty_list">Nothing here yet</string>
+    <string name="sort_fmt">Sort: %1$s</string>
+    <string name="sort_default">Default</string>
+    <string name="sort_az">A to Z</string>
+    <string name="sort_za">Z to A</string>
+</resources>

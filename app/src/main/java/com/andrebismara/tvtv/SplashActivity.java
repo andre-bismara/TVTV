@@ -1,13 +1,12 @@
 package com.andrebismara.tvtv;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 
-public class SplashActivity extends Activity {
+public class SplashActivity extends BaseActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable next = new Runnable() {
         @Override

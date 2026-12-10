@@ -7,9 +7,12 @@ Simple IPTV player for Fire TV / Android TV, built on AndroidX Media3 (ExoPlayer
 - Category list and search; live playback with HLS (falls back to MPEG-TS)
 - Built for 16:9 TVs and the Fire TV remote, and adapts to phones and tablets (portrait and landscape)
 - Splash screen with the TVTV logo, launcher icon and Fire TV banner
-- Live: Up/Down (or Channel +/-) switches channel, OK pauses, Left/Right (or Menu) opens the program guide
+- Global search (live, movies, series) with sort A-Z / Z-A, also available inside each list
+- Favorites (long-press on touch, Menu button on the remote) and Continue watching with automatic resume
+- Settings (gear icon on the login and home screens): language (English, Espanol, Portugues-Brasil, Korean, Chinese, Japanese), live stream format HLS or MPEG-TS, sort order, clear history/favorites, logout
+- Live: Up/Right = next channel, Left = previous, OK pauses, Down (or tap the screen) opens the bar with the program guide, previous/next, pause and favorite
 - Program guide (EPG): now/next shows when you zap and when you highlight a channel in the list (Xtream Codes only)
-- Movies/episodes: on-screen controls (seek bar, play/pause, -10 s/+10 s, next/previous episode); Back returns to the list
+- Movies/episodes: tap the screen or press any D-pad key (Down) for the controls bar (seek bar, play/pause, -10 s/+10 s, next/previous episode); Back returns to the list
 
 ExoPlayer now lives in https://github.com/androidx/media and is pulled in as a Maven dependency
 (`androidx.media3:media3-exoplayer`).
@@ -18,7 +21,7 @@ ExoPlayer now lives in https://github.com/androidx/media and is pulled in as a M
 
 Latest APK: https://github.com/andre-bismara/TVTV/releases/latest/download/TVTV.apk
 (release page: https://github.com/andre-bismara/TVTV/releases/tag/latest).
-Versioned releases: https://github.com/andre-bismara/TVTV/releases (current: v1.2).
+Versioned releases: https://github.com/andre-bismara/TVTV/releases (current: v1.3).
 The repository is private, so you must be signed in to GitHub to download it.
 
 ## Build

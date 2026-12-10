@@ -1,7 +1,12 @@
 package com.andrebismara.tvtv;
 
+import android.content.Context;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /** In-memory state shared between activities. */
 public final class Session {
@@ -19,9 +24,40 @@ public final class Session {
 
     public static List<Channel> playlist = new ArrayList<>();
 
+    /** 0 = server order, 1 = A to Z, 2 = Z to A. Shared by the lists and the search screen. */
+    public static int sortMode = 0;
+
     public static void clear() {
         live = null;
         movies = null;
         series = null;
+    }
+
+    public static void loadSort(Context c) {
+        sortMode = c.getApplicationContext().getSharedPreferences("tvtv", Context.MODE_PRIVATE).getInt("sort", 0);
+    }
+
+    /** Cycles default -> A-Z -> Z-A and remembers it. */
+    public static void nextSort(Context c) {
+        sortMode = (sortMode + 1) % 3;
+        c.getApplicationContext().getSharedPreferences("tvtv", Context.MODE_PRIVATE)
+                .edit().putInt("sort", sortMode).apply();
+    }
+
+    public static String sortLabel(Context c) {
+        int r = sortMode == 1 ? R.string.sort_az : sortMode == 2 ? R.string.sort_za : R.string.sort_default;
+        return c.getString(R.string.sort_fmt, c.getString(r));
+    }
+
+    public static void applySort(List<Channel> list) {
+        if (sortMode == 0) return;
+        final boolean desc = sortMode == 2;
+        Collections.sort(list, new Comparator<Channel>() {
+            @Override
+            public int compare(Channel a, Channel b) {
+                int r = a.name.toLowerCase(Locale.ROOT).compareTo(b.name.toLowerCase(Locale.ROOT));
+                return desc ? -r : r;
+            }
+        });
     }
 }

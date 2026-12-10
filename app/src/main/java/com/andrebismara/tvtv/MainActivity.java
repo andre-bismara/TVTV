@@ -1,10 +1,12 @@
 package com.andrebismara.tvtv;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -19,11 +21,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends Activity {
-    private static final String ALL = "All";
+public class MainActivity extends BaseActivity {
     private static final int LIVE = 0;
     private static final int MOVIES = 1;
     private static final int SERIES = 2;
+    private static final int FAVORITES = 3;
+    private static final int CONTINUE = 4;
 
     private final List<String> categoryNames = new ArrayList<>();
     private final List<Channel> visible = new ArrayList<>();
@@ -32,16 +35,15 @@ public class MainActivity extends Activity {
     private ListView categoryList;
     private ListView channelList;
     private TextView statusText;
+    private Button sortButton;
 
-    private final android.os.Handler epgHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Handler epgHandler = new Handler(Looper.getMainLooper());
     private int epgToken = 0;
 
     private int section = LIVE;
-    private String selectedGroup = ALL;
+    private String allLabel;
+    private String selectedGroup;
     private String query = "";
-    /** When not null, the channel list shows the episodes of one series. */
-    private List<Channel> episodes = null;
-    private String episodesTitle = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,10 +56,13 @@ public class MainActivity extends Activity {
             return;
         }
         setContentView(R.layout.activity_main);
+        allLabel = getString(R.string.all);
+        selectedGroup = allLabel;
 
         categoryList = findViewById(R.id.categoryList);
         channelList = findViewById(R.id.channelList);
         statusText = findViewById(R.id.statusText);
+        sortButton = findViewById(R.id.sortButton);
         EditText searchField = findViewById(R.id.searchField);
 
         categoryAdapter = new ArrayAdapter<>(this, R.layout.list_item, categoryNames);
@@ -65,32 +70,30 @@ public class MainActivity extends Activity {
         channelAdapter = new ArrayAdapter<>(this, R.layout.list_item, visible);
         channelList.setAdapter(channelAdapter);
 
-        findViewById(R.id.liveButton).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.liveButton).setOnClickListener(sectionClick(LIVE));
+        findViewById(R.id.moviesButton).setOnClickListener(sectionClick(MOVIES));
+        findViewById(R.id.seriesButton).setOnClickListener(sectionClick(SERIES));
+        findViewById(R.id.favButton).setOnClickListener(sectionClick(FAVORITES));
+        findViewById(R.id.continueButton).setOnClickListener(sectionClick(CONTINUE));
+        findViewById(R.id.searchButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                selectSection(LIVE);
+                startActivity(new Intent(MainActivity.this, SearchActivity.class));
             }
         });
-        findViewById(R.id.moviesButton).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.settingsButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                selectSection(MOVIES);
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
             }
         });
-        findViewById(R.id.seriesButton).setOnClickListener(new View.OnClickListener() {
+        sortButton.setText(Session.sortLabel(this));
+        sortButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                selectSection(SERIES);
-            }
-        });
-        ((Button) findViewById(R.id.logoutButton)).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Session.clear();
-                Intent i = new Intent(MainActivity.this, LoginActivity.class);
-                i.putExtra("noauto", true);
-                startActivity(i);
-                finish();
+                Session.nextSort(MainActivity.this);
+                sortButton.setText(Session.sortLabel(MainActivity.this));
+                refresh();
             }
         });
 
@@ -98,7 +101,6 @@ public class MainActivity extends Activity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 selectedGroup = categoryNames.get(position);
-                episodes = null;
                 refresh();
                 channelList.requestFocus();
             }
@@ -106,15 +108,15 @@ public class MainActivity extends Activity {
         channelList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                Channel c = visible.get(position);
-                if (c.kind == Channel.SERIES) {
-                    openSeries(c);
-                } else {
-                    Session.playlist = new ArrayList<>(visible);
-                    Intent i = new Intent(MainActivity.this, PlayerActivity.class);
-                    i.putExtra("index", position);
-                    startActivity(i);
-                }
+                Nav.open(MainActivity.this, visible, position, section == CONTINUE);
+            }
+        });
+        // Touch: long press. Fire TV remote: Menu button (see onKeyDown).
+        channelList.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                toggleFavorite(position);
+                return true;
             }
         });
         channelList.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -145,12 +147,38 @@ public class MainActivity extends Activity {
         selectSection(LIVE);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (channelAdapter == null) return;
+        // Favorites / progress may have changed while another screen was open.
+        if (section == FAVORITES || section == CONTINUE) {
+            rebuildCategories();
+            refresh();
+        } else {
+            channelAdapter.notifyDataSetChanged();
+        }
+    }
+
+    private View.OnClickListener sectionClick(final int s) {
+        return new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectSection(s);
+            }
+        };
+    }
+
     private List<Channel> source() {
         switch (section) {
             case MOVIES:
                 return Session.movies;
             case SERIES:
                 return Session.series;
+            case FAVORITES:
+                return Library.favorites();
+            case CONTINUE:
+                return Library.historyChannels();
             default:
                 return Session.live;
         }
@@ -158,8 +186,7 @@ public class MainActivity extends Activity {
 
     private void selectSection(final int s) {
         section = s;
-        selectedGroup = ALL;
-        episodes = null;
+        selectedGroup = allLabel;
         if (source() != null) {
             statusText.setText("");
             rebuildCategories();
@@ -168,7 +195,7 @@ public class MainActivity extends Activity {
             return;
         }
         // Xtream: movies and series are fetched on first use.
-        statusText.setText("Loading...");
+        statusText.setText(R.string.loading);
         visible.clear();
         channelAdapter.notifyDataSetChanged();
         categoryNames.clear();
@@ -198,7 +225,7 @@ public class MainActivity extends Activity {
                         @Override
                         public void run() {
                             if (section == s) {
-                                statusText.setText("Error: " + e.getMessage());
+                                statusText.setText(getString(R.string.error_fmt, e.getMessage()));
                             }
                         }
                     });
@@ -207,37 +234,14 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private void openSeries(final Channel series) {
-        statusText.setText("Loading episodes...");
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    final List<Channel> list = IptvClient.loadEpisodes(
-                            Session.server, Session.user, Session.pass, series.seriesId, series.name);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (list.isEmpty()) {
-                                statusText.setText("No episodes found");
-                                return;
-                            }
-                            episodes = list;
-                            episodesTitle = series.name;
-                            refresh();
-                            channelList.requestFocus();
-                        }
-                    });
-                } catch (final Exception e) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            statusText.setText("Error: " + e.getMessage());
-                        }
-                    });
-                }
-            }
-        }).start();
+    private void toggleFavorite(int position) {
+        if (position < 0 || position >= visible.size()) return;
+        Nav.toggleFavorite(this, visible.get(position));
+        if (section == FAVORITES) {
+            refresh();
+        } else {
+            channelAdapter.notifyDataSetChanged();
+        }
     }
 
     /** Shows now/next for the highlighted live channel (Xtream only), after a short pause. */
@@ -251,18 +255,17 @@ public class MainActivity extends Activity {
                 new Thread(new Runnable() {
                     @Override
                     public void run() {
-                        String text;
+                        final String msg;
                         try {
-                            text = EpgItem.nowNext(IptvClient.loadEpg(
+                            msg = c.name + "\n" + EpgItem.nowNext(MainActivity.this, IptvClient.loadEpg(
                                     Session.server, Session.user, Session.pass, c.streamId, 2));
                         } catch (Exception e) {
                             return;
                         }
-                        final String msg = c.name + "\n" + text;
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                if (token == epgToken && episodes == null && section == LIVE) {
+                                if (token == epgToken && !isFinishing()) {
                                     statusText.setText(msg);
                                 }
                             }
@@ -275,7 +278,7 @@ public class MainActivity extends Activity {
 
     private void rebuildCategories() {
         categoryNames.clear();
-        categoryNames.add(ALL);
+        categoryNames.add(allLabel);
         List<Channel> src = source();
         if (src != null) {
             Map<String, Integer> counts = new LinkedHashMap<>();
@@ -290,29 +293,30 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         visible.clear();
-        List<Channel> src = episodes != null ? episodes : source();
+        List<Channel> src = source();
         if (src != null) {
             for (Channel c : src) {
-                if (episodes == null && !ALL.equals(selectedGroup) && !selectedGroup.equals(c.group)) continue;
+                if (!allLabel.equals(selectedGroup) && !selectedGroup.equals(c.group)) continue;
                 if (!query.isEmpty() && !c.name.toLowerCase(Locale.ROOT).contains(query)) continue;
                 visible.add(c);
             }
         }
+        // Continue watching keeps "most recent first" unless the user picks a sort order.
+        Session.applySort(visible);
         channelAdapter.notifyDataSetChanged();
-        if (episodes != null) {
-            statusText.setText(episodesTitle + "  (Back returns to the series list)");
+        if (visible.isEmpty() && (section == FAVORITES || section == CONTINUE)) {
+            statusText.setText(R.string.empty_list);
         } else {
-            statusText.setText(visible.size() + " items");
+            statusText.setText(getString(R.string.items_count, visible.size()));
         }
     }
 
     @Override
-    public void onBackPressed() {
-        if (episodes != null) {
-            episodes = null;
-            refresh();
-        } else {
-            super.onBackPressed();
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_MENU && channelList != null && channelList.hasFocus()) {
+            toggleFavorite(channelList.getSelectedItemPosition());
+            return true;
         }
+        return super.onKeyDown(keyCode, event);
     }
 }

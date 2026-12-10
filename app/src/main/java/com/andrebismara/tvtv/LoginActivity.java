@@ -1,6 +1,5 @@
 package com.andrebismara.tvtv;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -11,7 +10,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-public class LoginActivity extends Activity {
+public class LoginActivity extends BaseActivity {
     private SharedPreferences prefs;
     private boolean m3uMode;
     private Button modeButton;
@@ -53,6 +52,12 @@ public class LoginActivity extends Activity {
                 doLogin();
             }
         });
+        findViewById(R.id.settingsButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(LoginActivity.this, SettingsActivity.class));
+            }
+        });
 
         boolean noAuto = getIntent().getBooleanExtra("noauto", false);
         if (!noAuto && prefs.getString("server", "").length() > 0) {
@@ -62,13 +67,13 @@ public class LoginActivity extends Activity {
 
     private void applyMode() {
         if (m3uMode) {
-            modeButton.setText("Mode: M3U playlist URL (press to switch)");
-            serverField.setHint("M3U playlist URL");
+            modeButton.setText(R.string.mode_m3u);
+            serverField.setHint(R.string.hint_m3u);
             userField.setVisibility(View.GONE);
             passField.setVisibility(View.GONE);
         } else {
-            modeButton.setText("Mode: Xtream Codes (press to switch)");
-            serverField.setHint("Server URL (http://host:port)");
+            modeButton.setText(R.string.mode_xtream);
+            serverField.setHint(R.string.hint_server);
             userField.setVisibility(View.VISIBLE);
             passField.setVisibility(View.VISIBLE);
         }
@@ -79,12 +84,12 @@ public class LoginActivity extends Activity {
         final String user = userField.getText().toString().trim();
         final String pass = passField.getText().toString();
         if (server.isEmpty() || (!m3uMode && (user.isEmpty() || pass.isEmpty()))) {
-            statusText.setText("Please fill in all fields");
+            statusText.setText(R.string.fill_all);
             return;
         }
         final boolean m3u = m3uMode;
         loginButton.setEnabled(false);
-        statusText.setText("Loading...");
+        statusText.setText(R.string.loading);
 
         new Thread(new Runnable() {
             @Override
@@ -131,7 +136,7 @@ public class LoginActivity extends Activity {
                         @Override
                         public void run() {
                             loginButton.setEnabled(true);
-                            statusText.setText("Error: " + e.getMessage());
+                            statusText.setText(getString(R.string.error_fmt, e.getMessage()));
                         }
                     });
                 }
