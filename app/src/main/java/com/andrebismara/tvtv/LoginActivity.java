@@ -31,6 +31,29 @@ public class LoginActivity extends BaseActivity {
         serverField = findViewById(R.id.serverField);
         userField = findViewById(R.id.userField);
         passField = findViewById(R.id.passField);
+        // Opaque backgrounds avoid stale text being drawn under new text on some TV GPUs.
+        int fieldBg = ThemeHelper.color(this, android.R.attr.colorButtonNormal) | 0xFF000000;
+        for (int id : new int[]{R.id.serverField, R.id.userField, R.id.passField}) {
+            EditText f = findViewById(id);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setColor(fieldBg);
+            g.setCornerRadius(6 * getResources().getDisplayMetrics().density);
+            f.setBackground(g);
+            f.setPadding(f.getPaddingLeft() + 12, f.getPaddingTop(), id == R.id.passField ? Math.round(52 * getResources().getDisplayMetrics().density) : f.getPaddingRight() + 12, f.getPaddingBottom());
+        }
+        final android.widget.ImageButton eye = findViewById(R.id.eyeButton);
+        eye.setOnClickListener(new View.OnClickListener() {
+            boolean shown;
+            @Override
+            public void onClick(View v) {
+                shown = !shown;
+                int sel = passField.getSelectionEnd();
+                passField.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                        | (shown ? android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                                 : android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD));
+                passField.setSelection(Math.max(0, sel));
+            }
+        });
         statusText = findViewById(R.id.statusText);
 
         m3uMode = prefs.getBoolean("m3u", false);
@@ -71,12 +94,12 @@ public class LoginActivity extends BaseActivity {
             modeButton.setText(R.string.mode_m3u);
             serverField.setHint(R.string.hint_m3u);
             userField.setVisibility(View.GONE);
-            passField.setVisibility(View.GONE);
+            findViewById(R.id.passRow).setVisibility(View.GONE);
         } else {
             modeButton.setText(R.string.mode_xtream);
             serverField.setHint(R.string.hint_server);
             userField.setVisibility(View.VISIBLE);
-            passField.setVisibility(View.VISIBLE);
+            findViewById(R.id.passRow).setVisibility(View.VISIBLE);
         }
     }
 

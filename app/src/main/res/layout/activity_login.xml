@@ -48,7 +48,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/hint_server"
-            android:inputType="textUri"
+            android:inputType="textUri|textNoSuggestions"
+            android:importantForAutofill="no"
             android:singleLine="true"
             android:textSize="20sp" />
 
@@ -57,18 +58,39 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/hint_user"
-            android:inputType="text"
+            android:inputType="text|textNoSuggestions"
+            android:importantForAutofill="no"
             android:singleLine="true"
             android:textSize="20sp" />
 
-        <EditText
-            android:id="@+id/passField"
+        <FrameLayout
+            android:id="@+id/passRow"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/hint_pass"
-            android:inputType="textPassword"
-            android:singleLine="true"
-            android:textSize="20sp" />
+            android:layout_height="wrap_content">
+
+            <EditText
+                android:id="@+id/passField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_pass"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:paddingEnd="52dp"
+                android:singleLine="true"
+                android:textSize="20sp" />
+
+            <ImageButton
+                android:id="@+id/eyeButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center_vertical|end"
+                android:background="@null"
+                android:tag="sel"
+                android:contentDescription="@string/hint_pass"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_eye" />
+        </FrameLayout>
 
         <Button
             android:id="@+id/loginButton"

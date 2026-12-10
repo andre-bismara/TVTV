@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.4.3
+- Login: campos com fundo opaco e sem sugestões (corrige texto sobreposto ao digitar); ícone de olho para mostrar/ocultar a senha.
+
 ## v1.4.2
 - Corrige o visual embaralhado/piscando na TV (seletores de cor agora criados no código).
 - Aba selecionada no topo com preenchimento + contorno na cor do tema, em todos os 6 esquemas.
