@@ -42,10 +42,10 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest TVTV.apk \
             --title "TVTV (latest build, v$VER)" \
-            --notes "Debug APK v$VER built from commit ${GITHUB_SHA::7}." \
+            --notes "$(printf 'Debug APK v%s (commit %s)\n\n' "$VER" "${GITHUB_SHA::7}"; cat CHANGELOG.md)" \
             --target "$GITHUB_SHA"
           gh release delete "v$VER" --yes --cleanup-tag || true
           gh release create "v$VER" "TVTV-$VER.apk" \
             --title "TVTV v$VER" \
-            --notes "Debug APK v$VER built from commit ${GITHUB_SHA::7}." \
+            --notes "$(printf 'Debug APK v%s (commit %s)\n\n' "$VER" "${GITHUB_SHA::7}"; cat CHANGELOG.md)" \
             --target "$GITHUB_SHA"

@@ -1,0 +1,30 @@
+# Histórico de versões / Changelog
+
+## v1.4.2
+- Corrige o visual embaralhado/piscando na TV (seletores de cor agora criados no código).
+- Aba selecionada no topo com preenchimento + contorno na cor do tema, em todos os 6 esquemas.
+- Ao trocar de canal ao vivo (cima/baixo/esquerda/direita) o EPG aparece por ~4 s e some; tecla Menu abre a barra completa.
+- Padrões: formato ao vivo MPEG-TS e ordem A–Z.
+
+## v1.4.1
+- Corrige o app que abria e fechava sozinho (crash na tela de login).
+
+## v1.4
+- Login salvo: a tela de login só aparece se a autenticação falhar.
+- Dica "Segure o botão OK ... Favoritos".
+- Cache de canais, filmes e séries; verificação de novidades 1x por semana.
+- 6 esquemas de cores (Dark padrão, Light, Amoled, Ocean, Forest, Sunset).
+- Fontes menores nas listas da TV; aba selecionada destacada.
+
+## v1.3
+- Busca global com ordem A–Z / Z–A; engrenagem de configurações (idioma EN/ES/PT-BR/KO/ZH/JA, HLS ou MPEG-TS).
+- Barra inferior com controles (filmes/séries) e EPG (ao vivo); favoritos e continuar assistindo.
+
+## v1.2
+- Ícone do app, splash e banner do Fire TV; controles de filmes/séries; EPG nos canais ao vivo.
+
+## v1.1
+- Filmes e séries (VOD), interface 16:9 para TV.
+
+## v1.0
+- Primeira versão: player IPTV (Xtream Codes / M3U) com Media3 ExoPlayer, HLS e MPEG-TS.
