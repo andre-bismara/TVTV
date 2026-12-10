@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.5.4
+- Todos os elementos das telas com fundo opaco: evita a imagem fantasma duplicada ao rolar no Fire TV.
+
 ## v1.5.3
 - Fonte das listas volta ao tamanho original (22sp) em TV e celular: fontes menores causavam imagem embaralhada no Fire TV Stick 4K.
 
