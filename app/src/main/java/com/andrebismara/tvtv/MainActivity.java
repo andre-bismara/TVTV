@@ -32,6 +32,8 @@ public class MainActivity extends BaseActivity implements Session.Listener {
     private static final int CONTINUE = 4;
 
     private final List<String> categoryNames = new ArrayList<>();
+    /** What the category list shows: the name plus the item count in parentheses. */
+    private final List<String> categoryLabels = new ArrayList<>();
     private final List<Channel> visible = new ArrayList<>();
     private ItemAdapter<String> categoryAdapter;
     private ItemAdapter<Channel> channelAdapter;
@@ -74,7 +76,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
         sortButton = findViewById(R.id.sortButton);
         EditText searchField = findViewById(R.id.searchField);
 
-        categoryAdapter = new ItemAdapter<>(this, categoryNames);
+        categoryAdapter = new ItemAdapter<>(this, categoryLabels);
         categoryList.setAdapter(categoryAdapter);
         channelAdapter = new ItemAdapter<>(this, visible);
         channelList.setAdapter(channelAdapter);
@@ -293,6 +295,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
         visible.clear();
         channelAdapter.notifyDataSetChanged();
         categoryNames.clear();
+        categoryLabels.clear();
         categoryAdapter.notifyDataSetChanged();
         final android.content.Context app = getApplicationContext();
         new Thread(new Runnable() {
@@ -378,15 +381,20 @@ public class MainActivity extends BaseActivity implements Session.Listener {
 
     private void rebuildCategories() {
         categoryNames.clear();
+        categoryLabels.clear();
         categoryNames.add(allLabel);
         List<Channel> src = source();
+        categoryLabels.add(allLabel + " (" + (src == null ? 0 : src.size()) + ")");
         if (src != null) {
             Map<String, Integer> counts = new LinkedHashMap<>();
             for (Channel c : src) {
                 Integer n = counts.get(c.group);
                 counts.put(c.group, n == null ? 1 : n + 1);
             }
-            categoryNames.addAll(counts.keySet());
+            for (Map.Entry<String, Integer> e : counts.entrySet()) {
+                categoryNames.add(e.getKey());
+                categoryLabels.add(e.getKey() + " (" + e.getValue() + ")");
+            }
         }
         categoryAdapter.notifyDataSetChanged();
     }

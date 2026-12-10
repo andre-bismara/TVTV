@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.7.1
+- Categorias mostram a quantidade de itens entre parênteses.
+
 ## v1.7.0
 - Séries com várias temporadas: botões de temporada no topo e, abaixo, só os episódios da temporada escolhida; cartaz no cabeçalho.
 
