@@ -42,7 +42,7 @@ jobs:
             adb logcat -d > logcat.txt
             adb exec-out screencap -p > screen.png
             adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity" || true
-            grep -n -A 40 "FATAL EXCEPTION" logcat.txt | head -120 || true
+            grep -E "Caused by|UnsupportedOperation|Failed to resolve|Resources\$NotFound|NullPointer" logcat.txt | sed "s/.*AndroidRuntime: //" | sort -u | head -30 || true
 
       - name: Upload log and screenshot
         if: always()
