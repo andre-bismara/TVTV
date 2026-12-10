@@ -70,7 +70,7 @@ public class SettingsActivity extends BaseActivity {
         formatButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                prefs.edit().putBoolean("live_ts", !prefs.getBoolean("live_ts", false)).apply();
+                prefs.edit().putBoolean("live_ts", !prefs.getBoolean("live_ts", true)).apply();
                 refreshLabels();
             }
         });
@@ -141,7 +141,7 @@ public class SettingsActivity extends BaseActivity {
     private void refreshLabels() {
         languageButton.setText(getString(R.string.language_fmt, LocaleHelper.NAMES[LocaleHelper.currentIndex(this)]));
         themeButton.setText(getString(R.string.theme_fmt, getString(ThemeHelper.NAMES[ThemeHelper.currentIndex(this)])));
-        boolean ts = prefs.getBoolean("live_ts", false);
+        boolean ts = prefs.getBoolean("live_ts", true);
         formatButton.setText(getString(R.string.live_format_fmt,
                 getString(ts ? R.string.format_ts : R.string.format_hls)));
         sortButton.setText(Session.sortLabel(this));

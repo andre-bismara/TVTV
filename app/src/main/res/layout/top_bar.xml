@@ -58,7 +58,7 @@
             android:contentDescription="@string/search"
             android:padding="14dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_search"
+            android:src="@drawable/ic_search" />
 
         <ImageButton
             android:id="@+id/settingsButton"
@@ -68,6 +68,6 @@
             android:contentDescription="@string/settings"
             android:padding="14dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_settings"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 </HorizontalScrollView>

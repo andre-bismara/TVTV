@@ -27,7 +27,7 @@ public final class Session {
     public static List<Channel> playlist = new ArrayList<>();
 
     /** 0 = server order, 1 = A to Z, 2 = Z to A. Shared by the lists and the search screen. */
-    public static int sortMode = 0;
+    public static int sortMode = 1;
 
     public static void clear() {
         live = null;
@@ -94,7 +94,7 @@ public final class Session {
     // --------------------------------------------------------------------- sorting
 
     public static void loadSort(Context c) {
-        sortMode = c.getApplicationContext().getSharedPreferences("tvtv", Context.MODE_PRIVATE).getInt("sort", 0);
+        sortMode = c.getApplicationContext().getSharedPreferences("tvtv", Context.MODE_PRIVATE).getInt("sort", 1);
     }
 
     /** Cycles default -> A-Z -> Z-A and remembers it. */

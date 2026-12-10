@@ -46,6 +46,7 @@ public class PlayerActivity extends BaseActivity {
     private final Runnable hideBar = new Runnable() {
         @Override
         public void run() {
+            infoMode = false;
             liveBar.setVisibility(View.GONE);
         }
     };
@@ -207,7 +208,7 @@ public class PlayerActivity extends BaseActivity {
 
     /** Xtream live URL, honoring the HLS / MPEG-TS choice from Settings. */
     private String liveUrl(Channel c) {
-        boolean ts = getSharedPreferences("tvtv", MODE_PRIVATE).getBoolean("live_ts", false);
+        boolean ts = getSharedPreferences("tvtv", MODE_PRIVATE).getBoolean("live_ts", true);
         if (c.kind == Channel.LIVE && c.url.contains("/live/")) {
             if (ts && c.url.endsWith(".m3u8")) {
                 return c.url.substring(0, c.url.length() - 5) + ".ts";
@@ -325,8 +326,22 @@ public class PlayerActivity extends BaseActivity {
         handler.postDelayed(hideInfo, 4500);
     }
 
+    private boolean infoMode;
+
+    /** Shows the guide briefly after a channel change, without taking the D-pad. */
+    private void showBriefBar() {
+        Channel c = current();
+        if (c == null) return;
+        updateBar();
+        infoMode = true;
+        liveBar.setVisibility(View.VISIBLE);
+        loadEpg(c);
+        handler.removeCallbacks(hideBar);
+        handler.postDelayed(hideBar, 4000);
+    }
+
     private boolean barVisible() {
-        return liveBar.getVisibility() == View.VISIBLE;
+        return liveBar.getVisibility() == View.VISIBLE && !infoMode;
     }
 
     private void updateBar() {
@@ -340,6 +355,7 @@ public class PlayerActivity extends BaseActivity {
         Channel c = current();
         if (c == null) return;
         updateBar();
+        infoMode = false;
         liveBar.setVisibility(View.VISIBLE);
         if (!liveBar.hasFocus()) btnPlay.requestFocus();
         loadEpg(c);
@@ -441,6 +457,10 @@ public class PlayerActivity extends BaseActivity {
         Channel c = current();
         boolean live = c == null || c.kind == Channel.LIVE;
 
+        if (keyCode == KeyEvent.KEYCODE_MENU && live) {
+            showBar();
+            return true;
+        }
         if (keyCode == KeyEvent.KEYCODE_MENU) {
             toggleFavorite();
             return true;
@@ -464,17 +484,25 @@ public class PlayerActivity extends BaseActivity {
         }
         switch (keyCode) {
             case KeyEvent.KEYCODE_DPAD_UP:
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
             case KeyEvent.KEYCODE_CHANNEL_UP:
             case KeyEvent.KEYCODE_MEDIA_NEXT:
                 play(index + 1);
+                showBriefBar();
                 return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
             case KeyEvent.KEYCODE_CHANNEL_DOWN:
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
                 play(index - 1);
+                showBriefBar();
                 return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                play(index + 1);
+                showBriefBar();
+                return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                play(index - 1);
+                showBriefBar();
+                return true;
             case KeyEvent.KEYCODE_GUIDE:
             case KeyEvent.KEYCODE_INFO:
                 showBar();
