@@ -216,6 +216,20 @@ public class MainActivity extends BaseActivity implements Session.Listener {
     }
 
     /** The selected tab uses the accent color of the current theme, so it differs per color scheme. */
+    /** Movies and series are shown as a grid of posters; everything else stays a text list. */
+    private void applyListMode() {
+        boolean grid = section == MOVIES || section == SERIES;
+        int span = 1;
+        if (grid) {
+            boolean land = getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            span = Device.isTv(this) ? 4 : (land ? 4 : 3);
+        }
+        channelAdapter.setPoster(grid, span);
+        channelList.setGridSpan(span);
+        channelList.setAdapter(channelAdapter);
+    }
+
     private void highlightTabs() {
         float density = getResources().getDisplayMetrics().density;
         int accent = ThemeHelper.color(this, android.R.attr.colorAccent);
@@ -263,6 +277,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
 
     private void selectSection(final int s) {
         section = s;
+        applyListMode();
         selectedGroup = allLabel;
         highlightTabs();
         if (source() != null) {

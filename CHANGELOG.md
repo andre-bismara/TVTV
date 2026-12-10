@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.6.0
+- Filmes e Séries em grade de cartazes (capas baixadas aos poucos, reduzidas e guardadas no aparelho). TV ao vivo continua em lista.
+
 ## v1.5.4
 - Todos os elementos das telas com fundo opaco: evita a imagem fantasma duplicada ao rolar no Fire TV.
 

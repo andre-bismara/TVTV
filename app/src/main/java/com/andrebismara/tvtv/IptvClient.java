@@ -192,6 +192,12 @@ public final class IptvClient {
         }
     }
 
+    private static String iconOf(String s) {
+        if (s == null) return null;
+        s = s.trim();
+        return s.startsWith("http") ? s : null;
+    }
+
     public static List<Channel> loadMovies(String server, String user, String pass) throws Exception {
         String base = normalizeBase(server);
         String api = api(server, user, pass);
@@ -205,7 +211,9 @@ public final class IptvClient {
             String ext = o.optString("container_extension", "mp4");
             if (ext.isEmpty() || "null".equals(ext)) ext = "mp4";
             String url = base + "/movie/" + enc(user) + "/" + enc(pass) + "/" + id + "." + ext;
-            out.add(new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.MOVIE, null));
+            Channel mv = new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.MOVIE, null);
+            mv.icon = iconOf(o.optString("stream_icon"));
+            out.add(mv);
         }
         return out;
     }
@@ -219,7 +227,9 @@ public final class IptvClient {
             JSONObject o = list.getJSONObject(i);
             String id = o.optString("series_id");
             if (id.isEmpty()) continue;
-            out.add(new Channel(o.optString("name", id), groupOf(cats, o), null, Channel.SERIES, id));
+            Channel sr = new Channel(o.optString("name", id), groupOf(cats, o), null, Channel.SERIES, id);
+            sr.icon = iconOf(o.optString("cover"));
+            out.add(sr);
         }
         return out;
     }
@@ -291,6 +301,7 @@ public final class IptvClient {
         public final List<Channel> series = new ArrayList<>();
     }
 
+    private static final Pattern LOGO = Pattern.compile("tvg-logo=\"([^\"]*)\"");
     private static final Pattern GROUP = Pattern.compile("group-title=\"([^\"]*)\"");
 
     public static M3uResult loadM3u(String playlistUrl) throws Exception {
@@ -298,9 +309,12 @@ public final class IptvClient {
         M3uResult r = new M3uResult();
         String name = null;
         String group = "Other";
+        String logo = null;
         for (String raw : text.split("\n")) {
             String line = raw.trim();
             if (line.startsWith("#EXTINF")) {
+                Matcher lm = LOGO.matcher(line);
+                logo = lm.find() ? iconOf(lm.group(1)) : null;
                 Matcher m = GROUP.matcher(line);
                 group = m.find() && !m.group(1).isEmpty() ? m.group(1) : "Other";
                 int comma = line.lastIndexOf(',');
@@ -313,7 +327,11 @@ public final class IptvClient {
                     r.series.add(new Channel(title, group, line, Channel.EPISODE, null));
                 } else if (lower.contains("/movie/") || path.endsWith(".mp4") || path.endsWith(".mkv")
                         || path.endsWith(".avi") || path.endsWith(".mov")) {
-                    r.movies.add(new Channel(title, group, line, Channel.MOVIE, null));
+                    {
+                        Channel mv = new Channel(title, group, line, Channel.MOVIE, null);
+                        mv.icon = logo;
+                        r.movies.add(mv);
+                    }
                 } else {
                     r.live.add(new Channel(title, group, line, Channel.LIVE, null));
                 }

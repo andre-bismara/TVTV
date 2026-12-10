@@ -19,6 +19,18 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
     private final float textSp;
     private final int minHeightPx;
     private TvList list;
+    private boolean poster;
+    private int span = 4;
+
+    public void setPoster(boolean p, int span) {
+        this.poster = p;
+        this.span = span;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return poster ? 1 : 0;
+    }
 
     public ItemAdapter(Context context, List<T> items) {
         this.items = items;
@@ -29,9 +41,11 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
 
     static final class Holder extends RecyclerView.ViewHolder {
         final TextView text;
-        Holder(TextView t) {
-            super(t);
+        final android.widget.ImageView image;
+        Holder(View root, TextView t, android.widget.ImageView img) {
+            super(root);
             text = t;
+            image = img;
         }
     }
 
@@ -51,6 +65,7 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
     @Override
     public Holder onCreateViewHolder(ViewGroup parent, int viewType) {
         Context c = parent.getContext();
+        if (viewType == 1) return createPoster(c, parent);
         final TextView t = (TextView) LayoutInflater.from(c).inflate(R.layout.list_item, parent, false);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
         t.setMinHeight(minHeightPx);
@@ -64,7 +79,12 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
         t.setFocusable(true);
         t.setClickable(true);
         t.setLongClickable(true);
-        final Holder h = new Holder(t);
+        final Holder h = new Holder(t, t, null);
+        wire(t, h);
+        return h;
+    }
+
+    private void wire(final View t, final Holder h) {
         t.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -86,11 +106,50 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
                 if (hasFocus && list != null && p >= 0) list.fireSelected(p);
             }
         });
+    }
+
+    private Holder createPoster(Context c, ViewGroup parent) {
+        float d = c.getResources().getDisplayMetrics().density;
+        int bg = ThemeHelper.color(c, android.R.attr.colorBackground) | 0xFF000000;
+        int foc = ThemeHelper.color(c, R.attr.selFocused), pre = ThemeHelper.color(c, R.attr.selPressed);
+        android.widget.LinearLayout root = new android.widget.LinearLayout(c);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int w = parent.getWidth() > 0 ? parent.getWidth() / span : c.getResources().getDisplayMetrics().widthPixels / span;
+        root.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        int pad = Math.round(5 * d);
+        root.setPadding(pad, pad, pad, pad);
+        StateListDrawable sl = new StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(pre));
+        sl.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(foc));
+        sl.addState(new int[]{}, new ColorDrawable(bg));
+        root.setBackground(sl);
+        root.setFocusable(true);
+        root.setClickable(true);
+        root.setLongClickable(true);
+        android.widget.ImageView img = new android.widget.ImageView(c);
+        img.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        img.setBackgroundColor(ThemeHelper.color(c, android.R.attr.colorButtonNormal) | 0xFF000000);
+        int imgW = Math.max(1, w - 2 * pad);
+        root.addView(img, new android.widget.LinearLayout.LayoutParams(imgW, Math.round(imgW * 1.5f)));
+        TextView t = new TextView(c);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        t.setTextColor(ThemeHelper.color(c, android.R.attr.textColorPrimary));
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setMinLines(2);
+        t.setPadding(0, Math.round(3 * d), 0, 0);
+        root.addView(t, new android.widget.LinearLayout.LayoutParams(imgW, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Holder h = new Holder(root, t, img);
+        wire(root, h);
         return h;
     }
 
     @Override
     public void onBindViewHolder(Holder h, int position) {
-        h.text.setText(String.valueOf(items.get(position)));
+        T item = items.get(position);
+        h.text.setText(String.valueOf(item));
+        if (h.image != null) {
+            Posters.load(h.image, item instanceof Channel ? ((Channel) item).icon : null);
+        }
     }
 }

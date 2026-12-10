@@ -32,6 +32,15 @@ public class TvList extends RecyclerView {
         if (adapter instanceof ItemAdapter) ((ItemAdapter<?>) adapter).attach(this);
     }
 
+    /** span 1 = plain list, more = grid of posters. */
+    public void setGridSpan(int span) {
+        if (span <= 1) {
+            setLayoutManager(new LinearLayoutManager(getContext()));
+        } else {
+            setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(getContext(), span));
+        }
+    }
+
     public void setOnItemClickListener(AdapterView.OnItemClickListener l) { click = l; }
     public void setOnItemLongClickListener(AdapterView.OnItemLongClickListener l) { longClick = l; }
     public void setOnItemSelectedListener(AdapterView.OnItemSelectedListener l) { selected = l; }

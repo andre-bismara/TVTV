@@ -16,6 +16,8 @@ public class Channel {
     public final String streamId;
     /** Extra text shown after the name in lists (e.g. progress or type); never stored. */
     public String suffix;
+    /** Poster / cover image URL (movies and series); may be null. */
+    public String icon;
 
     public Channel(String name, String group, String url, int kind, String seriesId) {
         this(name, group, url, kind, seriesId, null);
@@ -33,6 +35,7 @@ public class Channel {
     public Channel withSuffix(String s) {
         Channel c = new Channel(name, group, url, kind, seriesId, streamId);
         c.suffix = s;
+        c.icon = icon;
         return c;
     }
 
