@@ -21,8 +21,7 @@ public class TvList extends RecyclerView {
         super(c, a);
         setLayoutManager(new LinearLayoutManager(c));
         setItemAnimator(null);
-        setScrollbarFadingEnabled(false);
-        setVerticalScrollBarEnabled(true);
+        setVerticalScrollBarEnabled(false);
         setOverScrollMode(OVER_SCROLL_NEVER);
     }
 

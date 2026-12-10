@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.5.1
+- Corrige o fechamento do app ao abrir a lista (barra de rolagem da nova lista).
+
 ## v1.5.0
 - Listas reescritas com RecyclerView (corrige texto duplicado/embaralhado no Fire TV).
 
