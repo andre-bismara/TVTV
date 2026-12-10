@@ -57,6 +57,7 @@ jobs:
             for i in 1 2 3 4; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
             adb exec-out screencap -p > screen_list.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
+            grep -o 'text="[^"]*"' ui.xml | head -20
             XY=$(python3 .github/tap_tab.py)
             echo "MOVIES TAB AT: $XY"
             adb shell input tap $XY; sleep 8
