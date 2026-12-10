@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.7.3
+- Botões de temporada: texto sempre visível (cor do texto corrigida) e cor de foco própria de cada tema.
+
 ## v1.7.2
 - Títulos longos nas listas rolam de lado quando a linha está em foco e voltam ao normal ao sair.
 

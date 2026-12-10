@@ -31,6 +31,14 @@ class H(BaseHTTPRequestHandler):
         elif a == "get_vod_streams":
             r = [{"stream_id": 500 + i, "name": "Filme de teste numero %d" % i, "category_id": "7",
                   "container_extension": "mp4", "stream_icon": "http://10.0.2.2:8099/img/%d.png" % i} for i in range(60)]
+        elif a == "get_series_categories":
+            r = [{"category_id": "9", "category_name": "Drama"}]
+        elif a == "get_series":
+            r = [{"series_id": 900 + i, "name": "Serie de teste numero %d" % i, "category_id": "9",
+                  "cover": "http://10.0.2.2:8099/img/s%d.png" % i} for i in range(20)]
+        elif a == "get_series_info":
+            r = {"episodes": {str(sn): [{"id": str(7000 + sn * 10 + e), "title": "Episodio %d" % e, "episode_num": e,
+                                         "season": sn, "container_extension": "mp4"} for e in range(1, 5)] for sn in (1, 2, 3)}}
         elif a == "get_short_epg":
             r = {"epg_listings": []}
         elif a:

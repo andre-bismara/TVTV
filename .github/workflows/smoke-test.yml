@@ -59,12 +59,19 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
             grep -o 'text="[^"]*"' ui.xml | head -20
             grep -o 'text="MOVIES"[^>]*' ui.xml | head -2
-            head -c 1800 ui.xml; echo
-            XY=$(python3 .github/tap_tab.py)
-            echo "MOVIES TAB AT: $XY"
-            adb shell input tap $XY; sleep 8
+            adb shell input tap $(python3 .github/tap_tab.py movies filmes); sleep 8
             for i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
             adb exec-out screencap -p > screen_movies.png
+            adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 3
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
+            adb shell input tap $(python3 .github/tap_tab.py series séries); sleep 8
+            for i in 1 2 3; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
+            adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 3
+            adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 8
+            adb exec-out screencap -p > screen_season.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
+            echo "SEASON TEXTS: $(grep -o 'text="Season [0-9]"' ui.xml | tr '\n' ' ')"
+            adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 3
             adb logcat -d | grep " TVTV" | sed "s/^.*D TVTV *: //" | sort | uniq -c | head -20
             echo "POSTER REQUESTS: $(grep -c IMG mock.log)"
             adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 6
@@ -91,3 +98,4 @@ jobs:
             screen_play.png
             mock.log
             screen_movies.png
+            screen_season.png

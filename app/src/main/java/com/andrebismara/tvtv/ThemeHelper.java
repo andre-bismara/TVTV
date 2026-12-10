@@ -39,6 +39,17 @@ public final class ThemeHelper {
     public static int color(Context c, int attr) {
         TypedValue tv = new TypedValue();
         c.getTheme().resolveAttribute(attr, tv, true);
+        if (tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            return tv.data;
+        }
+        // The attribute points to a color resource or color state list (e.g. textColorPrimary).
+        if (tv.resourceId != 0) {
+            try {
+                return c.getResources().getColorStateList(tv.resourceId, c.getTheme()).getDefaultColor();
+            } catch (Exception ignored) {
+                // fall through
+            }
+        }
         return tv.data;
     }
 

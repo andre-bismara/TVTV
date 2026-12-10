@@ -172,19 +172,24 @@ public class EpisodesActivity extends BaseActivity {
         for (int i = 0; i < seasonButtons.size(); i++) {
             Button b = seasonButtons.get(i);
             boolean sel = i == idx;
+            int focusFill = ThemeHelper.color(this, R.attr.selFocused) | 0xFF000000;
             GradientDrawable on = new GradientDrawable();
             on.setColor(sel ? accent : normalBg);
             on.setCornerRadius(4 * density);
             if (sel) on.setStroke(Math.round(3 * density), ring);
             GradientDrawable foc = new GradientDrawable();
-            foc.setColor(sel ? accent : normalBg);
+            foc.setColor(focusFill);
             foc.setCornerRadius(4 * density);
             foc.setStroke(Math.round(3 * density), ring);
             StateListDrawable sl = new StateListDrawable();
             sl.addState(new int[]{android.R.attr.state_focused}, foc);
             sl.addState(new int[]{}, on);
             b.setBackground(sl);
-            b.setTextColor(sel ? ThemeHelper.contrastOn(accent) : ThemeHelper.color(this, android.R.attr.textColorPrimary));
+            int normalText = ThemeHelper.color(this, android.R.attr.textColorPrimary);
+            int focusText = ThemeHelper.contrastOn(focusFill);
+            b.setTextColor(new android.content.res.ColorStateList(
+                    new int[][]{{android.R.attr.state_focused}, {}},
+                    new int[]{focusText, sel ? ThemeHelper.contrastOn(accent) : normalText}));
             b.setTypeface(null, sel ? Typeface.BOLD : Typeface.NORMAL);
         }
     }
