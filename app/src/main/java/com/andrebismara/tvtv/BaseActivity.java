@@ -25,6 +25,9 @@ public class BaseActivity extends Activity {
     public void setContentView(int layoutResID) {
         super.setContentView(layoutResID);
         ThemeHelper.styleTree(this, getWindow().getDecorView());
+        if (!(this instanceof PlayerActivity)) {
+            ThemeHelper.paintOpaque(this, findViewById(android.R.id.content));
+        }
     }
 
     /** Rebuilds the screens after a language or theme change. */

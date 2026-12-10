@@ -3,6 +3,7 @@ package com.andrebismara.tvtv;
 import android.app.Activity;
 import android.content.Context;
 import android.util.TypedValue;
+import android.view.View;
 
 /** The six color schemes selectable in Settings. Dark is the default. */
 public final class ThemeHelper {
@@ -74,6 +75,23 @@ public final class ThemeHelper {
         if (v instanceof android.view.ViewGroup) {
             android.view.ViewGroup g = (android.view.ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) styleTree(c, g.getChildAt(i));
+        }
+    }
+
+    /** Gives every view without a background an opaque one, so stale frames can never show through. */
+    public static void paintOpaque(Context c, View v) {
+        int bg = color(c, android.R.attr.colorBackground) | 0xFF000000;
+        paintOpaque(v, bg);
+    }
+
+    private static void paintOpaque(View v, int bg) {
+        if (v.getBackground() == null && !(v instanceof android.widget.ImageView)
+                && !(v instanceof android.view.SurfaceView)) {
+            v.setBackgroundColor(bg);
+        }
+        if (v instanceof android.view.ViewGroup && !(v instanceof androidx.recyclerview.widget.RecyclerView)) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) paintOpaque(g.getChildAt(i), bg);
         }
     }
 }

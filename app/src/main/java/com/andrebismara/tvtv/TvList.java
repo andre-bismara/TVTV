@@ -21,6 +21,7 @@ public class TvList extends RecyclerView {
         super(c, a);
         setLayoutManager(new LinearLayoutManager(c));
         setItemAnimator(null);
+        setBackgroundColor(ThemeHelper.color(c, android.R.attr.colorBackground) | 0xFF000000);
         setVerticalScrollBarEnabled(false);
         setOverScrollMode(OVER_SCROLL_NEVER);
     }

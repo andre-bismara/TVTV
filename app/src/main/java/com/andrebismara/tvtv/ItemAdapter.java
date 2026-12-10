@@ -59,7 +59,7 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
         StateListDrawable d = new StateListDrawable();
         d.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(pre));
         d.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(foc));
-        d.addState(new int[]{}, new ColorDrawable(0));
+        d.addState(new int[]{}, new ColorDrawable(ThemeHelper.color(c, android.R.attr.colorBackground) | 0xFF000000));
         t.setBackground(d);
         t.setFocusable(true);
         t.setClickable(true);
