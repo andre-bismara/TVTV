@@ -1,7 +1,6 @@
 package com.andrebismara.tvtv;
 
 import android.view.KeyEvent;
-import android.widget.ListView;
 
 /** Detects "hold OK" on the remote for the selected row of a list. */
 public final class OkHold {
@@ -12,7 +11,7 @@ public final class OkHold {
     }
 
     /** Returns true when the event was a hold and has been handled. */
-    public static boolean handle(KeyEvent e, ListView list, Callback cb) {
+    public static boolean handle(KeyEvent e, TvList list, Callback cb) {
         if (list == null || !list.hasFocus()) return false;
         int k = e.getKeyCode();
         if (k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER) return false;
@@ -21,7 +20,7 @@ public final class OkHold {
             int p = list.getSelectedItemPosition();
             if (p >= 0) {
                 // Cancel the pending "click" so releasing OK does not also open the item.
-                list.setPressed(false);
+                list.cancelPress();
                 cb.onHold(p);
             }
         }

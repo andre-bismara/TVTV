@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.5.0
+- Listas reescritas com RecyclerView (corrige texto duplicado/embaralhado no Fire TV).
+
 ## v1.4.4
 - Listas: desenho por software nas telas de lista/login (corrige texto duplicado/embaralhado em TVs) e fonte da TV um pouco maior.
 

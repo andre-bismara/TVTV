@@ -14,10 +14,8 @@ import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -35,10 +33,10 @@ public class MainActivity extends BaseActivity implements Session.Listener {
 
     private final List<String> categoryNames = new ArrayList<>();
     private final List<Channel> visible = new ArrayList<>();
-    private ArrayAdapter<String> categoryAdapter;
-    private ArrayAdapter<Channel> channelAdapter;
-    private ListView categoryList;
-    private ListView channelList;
+    private ItemAdapter<String> categoryAdapter;
+    private ItemAdapter<Channel> channelAdapter;
+    private TvList categoryList;
+    private TvList channelList;
     private TextView statusText;
     private Button sortButton;
 

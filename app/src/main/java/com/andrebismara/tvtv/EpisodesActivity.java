@@ -5,8 +5,6 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -15,9 +13,9 @@ import java.util.List;
 /** Lists the episodes of one series. */
 public class EpisodesActivity extends BaseActivity {
     private final List<Channel> episodes = new ArrayList<>();
-    private ArrayAdapter<Channel> adapter;
+    private ItemAdapter<Channel> adapter;
     private TextView statusText;
-    private ListView listView;
+    private TvList listView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

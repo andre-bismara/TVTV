@@ -6,10 +6,8 @@ import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -21,10 +19,10 @@ public class SearchActivity extends BaseActivity {
     private static final int MAX_RESULTS = 400;
 
     private final List<Channel> results = new ArrayList<>();
-    private ArrayAdapter<Channel> adapter;
+    private ItemAdapter<Channel> adapter;
     private EditText searchField;
     private TextView statusText;
-    private ListView listView;
+    private TvList listView;
     private Button sortButton;
     private volatile boolean loadingVod = false;
 
