@@ -27,7 +27,7 @@ Latest APK: https://github.com/andre-bismara/TVTV/releases/latest/download/TVTV.
 (release page: https://github.com/andre-bismara/TVTV/releases/tag/latest).
 Histórico de mudanças: [CHANGELOG.md](CHANGELOG.md)
 
-Versioned releases: https://github.com/andre-bismara/TVTV/releases (current: v1.5.1).
+Versioned releases: https://github.com/andre-bismara/TVTV/releases (current: v1.5.2).
 The repository is private, so you must be signed in to GitHub to download it.
 
 ## Build

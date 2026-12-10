@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.5.2
+- Configurações: "Diagnóstico gráfico" com 4 listas de teste para investigar o defeito visual no Fire TV Stick 4K.
+
 ## v1.5.1
 - Corrige o fechamento do app ao abrir a lista (barra de rolagem da nova lista).
 

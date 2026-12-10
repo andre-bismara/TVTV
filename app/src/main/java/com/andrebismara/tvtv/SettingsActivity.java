@@ -81,6 +81,26 @@ public class SettingsActivity extends BaseActivity {
                 refreshLabels();
             }
         });
+        findViewById(R.id.diagButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(SettingsActivity.this, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("Teste de rolagem")
+                        .setItems(new String[]{
+                                "1 - Lista simples",
+                                "2 - Lista simples (camada de software)",
+                                "3 - Lista com emojis e estrelas",
+                                "4 - Lista simples (cor 16 bits)"},
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        startActivity(new android.content.Intent(SettingsActivity.this, DiagActivity.class)
+                                                .putExtra("variant", which + 1));
+                                    }
+                                })
+                        .show();
+            }
+        });
         findViewById(R.id.refreshButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
