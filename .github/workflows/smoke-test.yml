@@ -57,6 +57,7 @@ jobs:
             adb logcat -d > logcat.txt
             adb exec-out screencap -p > screen.png
             adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity" || true
+            grep -E "Displayed com.andrebismara|FATAL EXCEPTION" logcat.txt | sed "s/.*ActivityTaskManager: //" || true
             grep -E "Caused by|UnsupportedOperation|Failed to resolve|Resources\$NotFound|NullPointer" logcat.txt | sed "s/.*AndroidRuntime: //" | sort -u | head -30 || true
 
       - name: Upload log and screenshot
