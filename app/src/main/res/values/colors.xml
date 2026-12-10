@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#FF04061A</color>
+    <color name="ic_launcher_background">#FF04061A</color>
+    <color name="sel_pressed">#FF0D47A1</color>
+    <color name="sel_focused">#FF1976D2</color>
+</resources>

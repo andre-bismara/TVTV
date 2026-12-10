@@ -12,13 +12,20 @@ public class Channel {
     public final String url;
     public final int kind;
     public final String seriesId;
+    /** Xtream stream id of a live channel (used for the EPG); null otherwise. */
+    public final String streamId;
 
     public Channel(String name, String group, String url, int kind, String seriesId) {
+        this(name, group, url, kind, seriesId, null);
+    }
+
+    public Channel(String name, String group, String url, int kind, String seriesId, String streamId) {
         this.name = name;
         this.group = group;
         this.url = url;
         this.kind = kind;
         this.seriesId = seriesId;
+        this.streamId = streamId;
     }
 
     @Override

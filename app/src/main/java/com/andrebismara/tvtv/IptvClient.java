@@ -120,9 +120,49 @@ public final class IptvClient {
             String id = o.optString("stream_id");
             if (id.isEmpty()) continue;
             String url = base + "/live/" + enc(user) + "/" + enc(pass) + "/" + id + ".m3u8";
-            out.add(new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.LIVE, null));
+            out.add(new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.LIVE, null, id));
         }
         return out;
+    }
+
+    /** Current and upcoming programs of a live channel (Xtream short EPG). */
+    public static List<EpgItem> loadEpg(String server, String user, String pass,
+                                        String streamId, int limit) throws Exception {
+        String url = api(server, user, pass) + "&action=get_short_epg&stream_id=" + enc(streamId)
+                + "&limit=" + limit;
+        JSONObject o = new JSONObject(http(url));
+        JSONArray a = o.optJSONArray("epg_listings");
+        List<EpgItem> out = new ArrayList<>();
+        if (a == null) return out;
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject e = a.optJSONObject(i);
+            if (e == null) continue;
+            long start = e.optLong("start_timestamp") * 1000L;
+            long end = e.optLong("stop_timestamp") * 1000L;
+            if (start == 0 || end == 0 || end < now) continue;
+            String title = decodeText(e.optString("title"));
+            if (title.isEmpty()) title = "(no title)";
+            out.add(new EpgItem(title, start, end));
+        }
+        return out;
+    }
+
+    /** EPG titles are usually Base64; fall back to the raw text when they are not. */
+    private static String decodeText(String s) {
+        if (s == null || s.isEmpty()) return "";
+        try {
+            byte[] raw = android.util.Base64.decode(s, android.util.Base64.DEFAULT);
+            String d = new String(raw, "UTF-8");
+            if (d.isEmpty()) return s;
+            for (int i = 0; i < d.length(); i++) {
+                char ch = d.charAt(i);
+                if (ch == '�' || (ch < 0x20 && ch != '\n' && ch != '\t')) return s;
+            }
+            return d;
+        } catch (Exception ex) {
+            return s;
+        }
     }
 
     public static List<Channel> loadMovies(String server, String user, String pass) throws Exception {

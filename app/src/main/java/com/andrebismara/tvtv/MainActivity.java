@@ -33,6 +33,9 @@ public class MainActivity extends Activity {
     private ListView channelList;
     private TextView statusText;
 
+    private final android.os.Handler epgHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private int epgToken = 0;
+
     private int section = LIVE;
     private String selectedGroup = ALL;
     private String query = "";
@@ -113,6 +116,17 @@ public class MainActivity extends Activity {
                     startActivity(i);
                 }
             }
+        });
+        channelList.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < visible.size()) {
+                    previewEpg(visible.get(position));
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
         searchField.addTextChangedListener(new TextWatcher() {
             @Override
@@ -224,6 +238,39 @@ public class MainActivity extends Activity {
                 }
             }
         }).start();
+    }
+
+    /** Shows now/next for the highlighted live channel (Xtream only), after a short pause. */
+    private void previewEpg(final Channel c) {
+        epgHandler.removeCallbacksAndMessages(null);
+        if (c.kind != Channel.LIVE || c.streamId == null || Session.m3u) return;
+        final int token = ++epgToken;
+        epgHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        String text;
+                        try {
+                            text = EpgItem.nowNext(IptvClient.loadEpg(
+                                    Session.server, Session.user, Session.pass, c.streamId, 2));
+                        } catch (Exception e) {
+                            return;
+                        }
+                        final String msg = c.name + "\n" + text;
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (token == epgToken && episodes == null && section == LIVE) {
+                                    statusText.setText(msg);
+                                }
+                            }
+                        });
+                    }
+                }).start();
+            }
+        }, 400);
     }
 
     private void rebuildCategories() {
