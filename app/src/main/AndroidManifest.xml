@@ -28,17 +28,22 @@
 
         <activity
             android:name=".LoginActivity"
+            android:hardwareAccelerated="false"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".MainActivity"
+            android:hardwareAccelerated="false" android:exported="false" />
 
-        <activity android:name=".EpisodesActivity" android:exported="false" />
+        <activity android:name=".EpisodesActivity"
+            android:hardwareAccelerated="false" android:exported="false" />
 
-        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity"
+            android:hardwareAccelerated="false" android:exported="false" />
 
         <activity
             android:name=".SearchActivity"
+            android:hardwareAccelerated="false"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

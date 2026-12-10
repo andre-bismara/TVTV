@@ -17,8 +17,8 @@ public class ItemAdapter<T> extends ArrayAdapter<T> {
     public ItemAdapter(Context context, List<T> items) {
         super(context, R.layout.list_item, items);
         boolean tv = Device.isTv(context);
-        textSp = tv ? 15f : 18f;
-        minHeightPx = Math.round((tv ? 34f : 46f) * context.getResources().getDisplayMetrics().density);
+        textSp = tv ? 17f : 18f;
+        minHeightPx = Math.round((tv ? 38f : 46f) * context.getResources().getDisplayMetrics().density);
     }
 
     @Override

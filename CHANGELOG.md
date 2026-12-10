@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.4.4
+- Listas: desenho por software nas telas de lista/login (corrige texto duplicado/embaralhado em TVs) e fonte da TV um pouco maior.
+
 ## v1.4.3
 - Login: campos com fundo opaco e sem sugestões (corrige texto sobreposto ao digitar); ícone de olho para mostrar/ocultar a senha.
 
