@@ -9,6 +9,12 @@ Simple IPTV player for Fire TV / Android TV, built on AndroidX Media3 (ExoPlayer
 ExoPlayer now lives in https://github.com/androidx/media and is pulled in as a Maven dependency
 (`androidx.media3:media3-exoplayer`).
 
+## Download
+
+Latest APK: https://github.com/andre-bismara/TVTV/releases/latest/download/TVTV.apk
+(release page: https://github.com/andre-bismara/TVTV/releases/tag/latest).
+The repository is private, so you must be signed in to GitHub to download it.
+
 ## Build
 
 GitHub Actions builds `app-debug.apk` on every push to `main`
