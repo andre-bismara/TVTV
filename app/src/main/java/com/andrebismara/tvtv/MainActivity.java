@@ -277,6 +277,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
 
     private void selectSection(final int s) {
         section = s;
+        android.util.Log.d("TVTV", "section " + s);
         applyListMode();
         selectedGroup = allLabel;
         highlightTabs();

@@ -57,6 +57,7 @@ public final class Posters {
             public void run() {
                 if (!url.equals(view.getTag())) return; // row was recycled before we started
                 final Bitmap b = fetch(app, url);
+                android.util.Log.d("TVTV", "poster " + (b == null ? "FAILED " : "ok ") + url);
                 if (b == null) return;
                 MEM.put(url, b);
                 UI.post(new Runnable() {

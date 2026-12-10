@@ -62,6 +62,7 @@ jobs:
             adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 8
             for i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
             adb exec-out screencap -p > screen_movies.png
+            adb logcat -d | grep " TVTV" | sed "s/^.*D TVTV *: //" | sort | uniq -c | head -20
             echo "POSTER REQUESTS: $(grep -c IMG mock.log)"
             adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 6
             adb exec-out screencap -p > screen_play.png
