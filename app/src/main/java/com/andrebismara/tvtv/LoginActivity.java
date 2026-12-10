@@ -62,12 +62,12 @@ public class LoginActivity extends Activity {
 
     private void applyMode() {
         if (m3uMode) {
-            modeButton.setText("Mode: M3U playlist URL (tap to switch)");
+            modeButton.setText("Mode: M3U playlist URL (press to switch)");
             serverField.setHint("M3U playlist URL");
             userField.setVisibility(View.GONE);
             passField.setVisibility(View.GONE);
         } else {
-            modeButton.setText("Mode: Xtream Codes (tap to switch)");
+            modeButton.setText("Mode: Xtream Codes (press to switch)");
             serverField.setHint("Server URL (http://host:port)");
             userField.setVisibility(View.VISIBLE);
             passField.setVisibility(View.VISIBLE);
@@ -84,15 +84,28 @@ public class LoginActivity extends Activity {
         }
         final boolean m3u = m3uMode;
         loginButton.setEnabled(false);
-        statusText.setText("Loading channels...");
+        statusText.setText("Loading...");
 
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    final List<Channel> list = m3u
-                            ? IptvClient.loadM3u(server)
-                            : IptvClient.loadXtream(server, user, pass);
+                    List<Channel> live = null;
+                    List<Channel> movies = null;
+                    List<Channel> series = null;
+                    if (m3u) {
+                        IptvClient.M3uResult r = IptvClient.loadM3u(server);
+                        live = r.live;
+                        movies = r.movies;
+                        series = r.series;
+                    } else {
+                        IptvClient.xtreamAuth(server, user, pass);
+                        live = IptvClient.loadLive(server, user, pass);
+                        // Movies and series are loaded on demand (they can be very large).
+                    }
+                    final List<Channel> fLive = live;
+                    final List<Channel> fMovies = movies;
+                    final List<Channel> fSeries = series;
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -102,7 +115,13 @@ public class LoginActivity extends Activity {
                                     .putString("user", user)
                                     .putString("pass", pass)
                                     .apply();
-                            Session.channels = list;
+                            Session.m3u = m3u;
+                            Session.server = server;
+                            Session.user = user;
+                            Session.pass = pass;
+                            Session.live = fLive;
+                            Session.movies = fMovies;
+                            Session.series = fSeries;
                             startActivity(new Intent(LoginActivity.this, MainActivity.class));
                             finish();
                         }

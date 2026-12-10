@@ -8,6 +8,7 @@ import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.TextView;
 
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
@@ -17,8 +18,11 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
 
 import java.util.List;
+import java.util.Locale;
 
 public class PlayerActivity extends Activity {
+    private static final long SEEK_MS = 10000;
+
     private ExoPlayer player;
     private PlayerView playerView;
     private TextView infoText;
@@ -59,7 +63,8 @@ public class PlayerActivity extends Activity {
             @Override
             public void onPlayerError(PlaybackException error) {
                 Channel c = current();
-                if (c != null && !triedTs && c.url.endsWith(".m3u8") && c.url.contains("/live/")) {
+                if (c != null && !triedTs && c.kind == Channel.LIVE
+                        && c.url.endsWith(".m3u8") && c.url.contains("/live/")) {
                     // Some Xtream servers only serve MPEG-TS.
                     triedTs = true;
                     String ts = c.url.substring(0, c.url.length() - ".m3u8".length()) + ".ts";
@@ -68,6 +73,15 @@ public class PlayerActivity extends Activity {
                     player.setPlayWhenReady(true);
                 } else {
                     showInfo("Playback error: " + error.getErrorCodeName());
+                }
+            }
+
+            @Override
+            public void onPlaybackStateChanged(int state) {
+                Channel c = current();
+                if (state == Player.STATE_ENDED && c != null && c.kind == Channel.EPISODE
+                        && index + 1 < Session.playlist.size()) {
+                    play(index + 1);
                 }
             }
         });
@@ -86,7 +100,7 @@ public class PlayerActivity extends Activity {
 
     private Channel current() {
         List<Channel> list = Session.playlist;
-        if (list == null || list.isEmpty()) return null;
+        if (list == null || list.isEmpty() || index < 0 || index >= list.size()) return null;
         return list.get(index);
     }
 
@@ -112,17 +126,72 @@ public class PlayerActivity extends Activity {
         handler.postDelayed(hideInfo, 3500);
     }
 
+    private static String fmt(long ms) {
+        long s = Math.max(0, ms) / 1000;
+        long h = s / 3600;
+        long m = (s % 3600) / 60;
+        long sec = s % 60;
+        if (h > 0) {
+            return String.format(Locale.US, "%d:%02d:%02d", h, m, sec);
+        }
+        return String.format(Locale.US, "%d:%02d", m, sec);
+    }
+
+    private void showPosition() {
+        Channel c = current();
+        String name = c != null ? c.name : "";
+        long dur = player.getDuration();
+        String total = dur == C.TIME_UNSET ? "--:--" : fmt(dur);
+        showInfo(name + "\n" + fmt(player.getCurrentPosition()) + " / " + total);
+    }
+
+    private void seekBy(long deltaMs) {
+        long target = player.getCurrentPosition() + deltaMs;
+        long dur = player.getDuration();
+        if (dur != C.TIME_UNSET) {
+            target = Math.min(target, dur);
+        }
+        player.seekTo(Math.max(0, target));
+        showPosition();
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (player == null) return super.onKeyDown(keyCode, event);
+        Channel c = current();
+        boolean live = c == null || c.kind == Channel.LIVE;
         switch (keyCode) {
-            case KeyEvent.KEYCODE_DPAD_UP:
             case KeyEvent.KEYCODE_CHANNEL_UP:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
                 play(index + 1);
                 return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN:
             case KeyEvent.KEYCODE_CHANNEL_DOWN:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
                 play(index - 1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_UP:
+                if (live) {
+                    play(index + 1);
+                } else {
+                    showPosition();
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (live) {
+                    play(index - 1);
+                } else {
+                    showPosition();
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+                if (live) return true;
+                seekBy(-SEEK_MS);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+                if (live) return true;
+                seekBy(SEEK_MS);
                 return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
@@ -132,8 +201,11 @@ public class PlayerActivity extends Activity {
                 } else {
                     player.play();
                 }
-                Channel c = current();
-                if (c != null) showInfo(c.name);
+                if (live) {
+                    if (c != null) showInfo(c.name);
+                } else {
+                    showPosition();
+                }
                 return true;
             default:
                 return super.onKeyDown(keyCode, event);

@@ -11,13 +11,17 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Loads channel lists from an Xtream Codes server or an M3U playlist. */
+/** Loads live TV, movies and series from an Xtream Codes server or an M3U playlist. */
 public final class IptvClient {
     public static final String USER_AGENT =
             "Mozilla/5.0 (Linux; Android 9; AFTMM Build/PS7233) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0 Safari/537.36";
@@ -48,7 +52,7 @@ public final class IptvClient {
     static String http(String urlString) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(urlString).openConnection();
         c.setConnectTimeout(15000);
-        c.setReadTimeout(60000);
+        c.setReadTimeout(90000);
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", USER_AGENT);
         int code = c.getResponseCode();
@@ -71,11 +75,15 @@ public final class IptvClient {
         }
     }
 
-    public static List<Channel> loadXtream(String server, String user, String pass) throws Exception {
-        String base = normalizeBase(server);
-        String api = base + "/player_api.php?username=" + enc(user) + "&password=" + enc(pass);
+    private static String api(String server, String user, String pass) throws IOException {
+        return normalizeBase(server) + "/player_api.php?username=" + enc(user) + "&password=" + enc(pass);
+    }
 
-        JSONObject info = new JSONObject(http(api));
+    // ---------------------------------------------------------------- Xtream
+
+    /** Throws if the credentials are rejected or the account is not active. */
+    public static void xtreamAuth(String server, String user, String pass) throws Exception {
+        JSONObject info = new JSONObject(http(api(server, user, pass)));
         JSONObject userInfo = info.optJSONObject("user_info");
         if (userInfo == null || !"1".equals(userInfo.optString("auth"))) {
             throw new IOException("Invalid username or password");
@@ -84,36 +92,143 @@ public final class IptvClient {
         if (status.length() > 0 && !"Active".equalsIgnoreCase(status)) {
             throw new IOException("Account status: " + status);
         }
+    }
 
-        Map<String, String> categories = new HashMap<>();
-        JSONArray cats = new JSONArray(http(api + "&action=get_live_categories"));
+    private static Map<String, String> categories(String api, String action) throws Exception {
+        Map<String, String> map = new HashMap<>();
+        JSONArray cats = new JSONArray(http(api + "&action=" + action));
         for (int i = 0; i < cats.length(); i++) {
             JSONObject o = cats.getJSONObject(i);
-            categories.put(o.optString("category_id"), o.optString("category_name"));
+            map.put(o.optString("category_id"), o.optString("category_name"));
         }
+        return map;
+    }
 
+    private static String groupOf(Map<String, String> cats, JSONObject o) {
+        String g = cats.get(o.optString("category_id"));
+        return g == null || g.isEmpty() ? "Other" : g;
+    }
+
+    public static List<Channel> loadLive(String server, String user, String pass) throws Exception {
+        String base = normalizeBase(server);
+        String api = api(server, user, pass);
+        Map<String, String> cats = categories(api, "get_live_categories");
         List<Channel> out = new ArrayList<>();
         JSONArray streams = new JSONArray(http(api + "&action=get_live_streams"));
         for (int i = 0; i < streams.length(); i++) {
             JSONObject o = streams.getJSONObject(i);
             String id = o.optString("stream_id");
             if (id.isEmpty()) continue;
-            String group = categories.get(o.optString("category_id"));
-            if (group == null || group.isEmpty()) group = "Other";
             String url = base + "/live/" + enc(user) + "/" + enc(pass) + "/" + id + ".m3u8";
-            out.add(new Channel(o.optString("name", id), group, url));
-        }
-        if (out.isEmpty()) {
-            throw new IOException("No live channels found");
+            out.add(new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.LIVE, null));
         }
         return out;
     }
 
+    public static List<Channel> loadMovies(String server, String user, String pass) throws Exception {
+        String base = normalizeBase(server);
+        String api = api(server, user, pass);
+        Map<String, String> cats = categories(api, "get_vod_categories");
+        List<Channel> out = new ArrayList<>();
+        JSONArray streams = new JSONArray(http(api + "&action=get_vod_streams"));
+        for (int i = 0; i < streams.length(); i++) {
+            JSONObject o = streams.getJSONObject(i);
+            String id = o.optString("stream_id");
+            if (id.isEmpty()) continue;
+            String ext = o.optString("container_extension", "mp4");
+            if (ext.isEmpty() || "null".equals(ext)) ext = "mp4";
+            String url = base + "/movie/" + enc(user) + "/" + enc(pass) + "/" + id + "." + ext;
+            out.add(new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.MOVIE, null));
+        }
+        return out;
+    }
+
+    public static List<Channel> loadSeries(String server, String user, String pass) throws Exception {
+        String api = api(server, user, pass);
+        Map<String, String> cats = categories(api, "get_series_categories");
+        List<Channel> out = new ArrayList<>();
+        JSONArray list = new JSONArray(http(api + "&action=get_series"));
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject o = list.getJSONObject(i);
+            String id = o.optString("series_id");
+            if (id.isEmpty()) continue;
+            out.add(new Channel(o.optString("name", id), groupOf(cats, o), null, Channel.SERIES, id));
+        }
+        return out;
+    }
+
+    public static List<Channel> loadEpisodes(String server, String user, String pass,
+                                             String seriesId, String seriesName) throws Exception {
+        String base = normalizeBase(server);
+        String api = api(server, user, pass);
+        JSONObject info = new JSONObject(http(api + "&action=get_series_info&series_id=" + enc(seriesId)));
+        Object eps = info.opt("episodes");
+
+        List<JSONArray> seasons = new ArrayList<>();
+        if (eps instanceof JSONObject) {
+            JSONObject obj = (JSONObject) eps;
+            List<String> keys = new ArrayList<>();
+            Iterator<String> it = obj.keys();
+            while (it.hasNext()) keys.add(it.next());
+            Collections.sort(keys, new Comparator<String>() {
+                @Override
+                public int compare(String a, String b) {
+                    return parseInt(a) - parseInt(b);
+                }
+            });
+            for (String k : keys) {
+                JSONArray a = obj.optJSONArray(k);
+                if (a != null) seasons.add(a);
+            }
+        } else if (eps instanceof JSONArray) {
+            JSONArray arr = (JSONArray) eps;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONArray a = arr.optJSONArray(i);
+                if (a != null) seasons.add(a);
+            }
+        }
+
+        List<Channel> out = new ArrayList<>();
+        for (JSONArray season : seasons) {
+            for (int i = 0; i < season.length(); i++) {
+                JSONObject e = season.getJSONObject(i);
+                String id = e.optString("id");
+                if (id.isEmpty()) continue;
+                String ext = e.optString("container_extension", "mp4");
+                if (ext.isEmpty() || "null".equals(ext)) ext = "mp4";
+                int s = parseInt(e.optString("season"));
+                int n = parseInt(e.optString("episode_num"));
+                String title = e.optString("title", "");
+                String label = String.format(Locale.US, "S%02dE%02d", s, n)
+                        + (title.isEmpty() ? "" : " - " + title);
+                String url = base + "/series/" + enc(user) + "/" + enc(pass) + "/" + id + "." + ext;
+                out.add(new Channel(label, seriesName, url, Channel.EPISODE, seriesId));
+            }
+        }
+        return out;
+    }
+
+    private static int parseInt(String s) {
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    // ------------------------------------------------------------------- M3U
+
+    public static final class M3uResult {
+        public final List<Channel> live = new ArrayList<>();
+        public final List<Channel> movies = new ArrayList<>();
+        public final List<Channel> series = new ArrayList<>();
+    }
+
     private static final Pattern GROUP = Pattern.compile("group-title=\"([^\"]*)\"");
 
-    public static List<Channel> loadM3u(String playlistUrl) throws Exception {
+    public static M3uResult loadM3u(String playlistUrl) throws Exception {
         String text = http(playlistUrl.trim());
-        List<Channel> out = new ArrayList<>();
+        M3uResult r = new M3uResult();
         String name = null;
         String group = "Other";
         for (String raw : text.split("\n")) {
@@ -124,14 +239,24 @@ public final class IptvClient {
                 int comma = line.lastIndexOf(',');
                 name = comma >= 0 ? line.substring(comma + 1).trim() : "Channel";
             } else if (line.length() > 0 && !line.startsWith("#")) {
-                out.add(new Channel(name != null && !name.isEmpty() ? name : line, group, line));
+                String title = name != null && !name.isEmpty() ? name : line;
+                String lower = line.toLowerCase(Locale.ROOT);
+                String path = lower.contains("?") ? lower.substring(0, lower.indexOf('?')) : lower;
+                if (lower.contains("/series/")) {
+                    r.series.add(new Channel(title, group, line, Channel.EPISODE, null));
+                } else if (lower.contains("/movie/") || path.endsWith(".mp4") || path.endsWith(".mkv")
+                        || path.endsWith(".avi") || path.endsWith(".mov")) {
+                    r.movies.add(new Channel(title, group, line, Channel.MOVIE, null));
+                } else {
+                    r.live.add(new Channel(title, group, line, Channel.LIVE, null));
+                }
                 name = null;
                 group = "Other";
             }
         }
-        if (out.isEmpty()) {
-            throw new IOException("Playlist has no channels");
+        if (r.live.isEmpty() && r.movies.isEmpty() && r.series.isEmpty()) {
+            throw new IOException("Playlist has no entries");
         }
-        return out;
+        return r;
     }
 }
