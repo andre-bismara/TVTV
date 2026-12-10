@@ -68,4 +68,6 @@
     <string name="refresh_done">Listas actualizadas</string>
     <string name="refresh_failed">No se pudieron actualizar las listas</string>
     <string name="auth_failed">No se pudo iniciar sesión. Inicia sesión de nuevo.</string>
+    <string name="season_n">Temporada %1$d</string>
+    <string name="season_unknown">Episodios</string>
 </resources>

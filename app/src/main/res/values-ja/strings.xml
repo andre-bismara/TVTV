@@ -68,4 +68,6 @@
     <string name="refresh_done">リストを更新しました</string>
     <string name="refresh_failed">リストを更新できませんでした</string>
     <string name="auth_failed">ログインに失敗しました。もう一度ログインしてください。</string>
+    <string name="season_n">シーズン %1$d</string>
+    <string name="season_unknown">エピソード</string>
 </resources>

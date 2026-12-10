@@ -68,4 +68,6 @@
     <string name="refresh_done">列表已更新</string>
     <string name="refresh_failed">无法更新列表</string>
     <string name="auth_failed">登录失败，请重新登录。</string>
+    <string name="season_n">第 %1$d 季</string>
+    <string name="season_unknown">剧集</string>
 </resources>

@@ -70,4 +70,6 @@
     <string name="refresh_done">Lists updated</string>
     <string name="refresh_failed">Could not update lists</string>
     <string name="auth_failed">Login failed. Please sign in again.</string>
+    <string name="season_n">Season %1$d</string>
+    <string name="season_unknown">Episodes</string>
 </resources>

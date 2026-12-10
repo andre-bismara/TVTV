@@ -279,7 +279,9 @@ public final class IptvClient {
                 String label = String.format(Locale.US, "S%02dE%02d", s, n)
                         + (title.isEmpty() ? "" : " - " + title);
                 String url = base + "/series/" + enc(user) + "/" + enc(pass) + "/" + id + "." + ext;
-                out.add(new Channel(label, seriesName, url, Channel.EPISODE, seriesId));
+                Channel ep = new Channel(label, seriesName, url, Channel.EPISODE, seriesId);
+                ep.season = s;
+                out.add(ep);
             }
         }
         return out;

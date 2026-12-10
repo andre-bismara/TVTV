@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.7.0
+- Séries com várias temporadas: botões de temporada no topo e, abaixo, só os episódios da temporada escolhida; cartaz no cabeçalho.
+
 ## v1.6.0
 - Filmes e Séries em grade de cartazes (capas baixadas aos poucos, reduzidas e guardadas no aparelho). TV ao vivo continua em lista.
 

@@ -18,6 +18,8 @@ public class Channel {
     public String suffix;
     /** Poster / cover image URL (movies and series); may be null. */
     public String icon;
+    /** Season number of an episode (0 when unknown). */
+    public int season;
 
     public Channel(String name, String group, String url, int kind, String seriesId) {
         this(name, group, url, kind, seriesId, null);
@@ -36,6 +38,7 @@ public class Channel {
         Channel c = new Channel(name, group, url, kind, seriesId, streamId);
         c.suffix = s;
         c.icon = icon;
+        c.season = season;
         return c;
     }
 

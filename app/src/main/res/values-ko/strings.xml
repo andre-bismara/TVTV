@@ -68,4 +68,6 @@
     <string name="refresh_done">목록이 업데이트되었습니다</string>
     <string name="refresh_failed">목록을 업데이트할 수 없습니다</string>
     <string name="auth_failed">로그인에 실패했습니다. 다시 로그인하세요.</string>
+    <string name="season_n">시즌 %1$d</string>
+    <string name="season_unknown">에피소드</string>
 </resources>

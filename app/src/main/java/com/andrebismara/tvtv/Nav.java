@@ -17,6 +17,7 @@ public final class Nav {
             Intent i = new Intent(a, EpisodesActivity.class);
             i.putExtra("seriesId", c.seriesId);
             i.putExtra("seriesName", c.name);
+            i.putExtra("icon", c.icon);
             a.startActivity(i);
             return;
         }
