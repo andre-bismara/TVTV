@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.5.3
+- Fonte das listas volta ao tamanho original (22sp) em TV e celular: fontes menores causavam imagem embaralhada no Fire TV Stick 4K.
+
 ## v1.5.2
 - Configurações: "Diagnóstico gráfico" com 4 listas de teste para investigar o defeito visual no Fire TV Stick 4K.
 

@@ -23,8 +23,8 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
     public ItemAdapter(Context context, List<T> items) {
         this.items = items;
         boolean tv = Device.isTv(context);
-        textSp = tv ? 17f : 18f;
-        minHeightPx = Math.round((tv ? 38f : 46f) * context.getResources().getDisplayMetrics().density);
+        textSp = tv ? 22f : 22f;
+        minHeightPx = Math.round((tv ? 52f : 52f) * context.getResources().getDisplayMetrics().density);
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
