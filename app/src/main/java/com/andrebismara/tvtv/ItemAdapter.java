@@ -103,9 +103,22 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
                 int p = h.getBindingAdapterPosition();
+                if (h.image == null) marquee(h.text, hasFocus);
                 if (hasFocus && list != null && p >= 0) list.fireSelected(p);
             }
         });
+    }
+
+    /** A long title scrolls sideways while its row has focus, and goes back to "..." afterwards. */
+    private static void marquee(TextView t, boolean on) {
+        if (on) {
+            t.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);
+            t.setMarqueeRepeatLimit(-1);
+            t.setSelected(true);
+        } else {
+            t.setSelected(false);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        }
     }
 
     private Holder createPoster(Context c, ViewGroup parent) {
@@ -147,6 +160,7 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
     @Override
     public void onBindViewHolder(Holder h, int position) {
         T item = items.get(position);
+        if (h.image == null) marquee(h.text, false);
         h.text.setText(String.valueOf(item));
         if (h.image != null) {
             Posters.load(h.image, item instanceof Channel ? ((Channel) item).icon : null);

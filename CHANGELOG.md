@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.7.2
+- Títulos longos nas listas rolam de lado quando a linha está em foco e voltam ao normal ao sair.
+
 ## v1.7.1
 - Categorias mostram a quantidade de itens entre parênteses.
 
