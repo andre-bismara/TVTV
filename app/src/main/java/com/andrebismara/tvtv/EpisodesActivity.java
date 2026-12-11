@@ -150,7 +150,15 @@ public class EpisodesActivity extends BaseActivity {
             b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 @Override
                 public void onFocusChange(View v, boolean has) {
-                    if (has && idx != selectedSeason) showSeason(idx);
+                    if (has && idx != selectedSeason) {
+                        // Not directly: focus can change while the list is laying out.
+                        listView.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (idx != selectedSeason) showSeason(idx);
+                            }
+                        });
+                    }
                 }
             });
         }

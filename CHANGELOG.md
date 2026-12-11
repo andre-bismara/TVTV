@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.7.5
+- Corrigido o fechamento do app ao focar/clicar numa temporada (troca de temporada durante o layout da lista).
+
 ## v1.7.4
 - Se o app fechar por erro, na próxima abertura mostra o texto do erro (para diagnosticar o reinício ao segurar OK nos episódios).
 
