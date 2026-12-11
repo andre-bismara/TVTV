@@ -40,7 +40,11 @@ class H(BaseHTTPRequestHandler):
             r = {"episodes": {str(sn): [{"id": str(7000 + sn * 10 + e), "title": "Episodio %d" % e, "episode_num": e,
                                          "season": sn, "container_extension": "mp4"} for e in range(1, 5)] for sn in (1, 2, 3)}}
         elif a == "get_short_epg":
-            r = {"epg_listings": []}
+            import base64, time
+            t = int(time.time())
+            r = {"epg_listings": [{"title": base64.b64encode(("Programa %d" % k).encode()).decode(),
+                                   "start_timestamp": t + (k - 1) * 3600 - 600, "stop_timestamp": t + k * 3600 - 600}
+                                  for k in range(1, 5)]}
         elif a:
             r = []
         else:

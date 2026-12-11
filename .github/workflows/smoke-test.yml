@@ -59,6 +59,14 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
             grep -o 'text="[^"]*"' ui.xml | head -20
             grep -o 'text="MOVIES"[^>]*' ui.xml | head -2
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
+            adb shell input tap $(python3 .github/tap_tab.py epg); sleep 6
+            adb shell dumpsys activity activities | grep -E "ResumedActivity" || true
+            adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
+            echo "EPG TEXTS: $(grep -o 'text="[^"]*"' ui.xml | head -12 | tr '\n' ' ')"
+            adb exec-out screencap -p > screen_epg.png
+            adb shell input keyevent KEYCODE_BACK; sleep 3
             adb shell input tap $(python3 .github/tap_tab.py movies filmes); sleep 8
             for i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; done
             adb exec-out screencap -p > screen_movies.png

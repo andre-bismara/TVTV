@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.9.0
+- Novo botão EPG no topo (ao lado de TV ao vivo): lista os canais e mostra a programação do canal selecionado; OK abre o canal.
+
 ## v1.8.0
 - Filmes favoritos saem automaticamente dos favoritos quando o vídeo chega ao fim (séries e canais não são afetados).
 

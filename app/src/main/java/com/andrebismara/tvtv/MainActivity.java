@@ -91,6 +91,12 @@ public class MainActivity extends BaseActivity implements Session.Listener {
             tabTextColors[i] = tabs[i].getTextColors();
             tabs[i].setOnClickListener(sectionClick(i));
         }
+        findViewById(R.id.epgButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, EpgActivity.class));
+            }
+        });
         findViewById(R.id.searchButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

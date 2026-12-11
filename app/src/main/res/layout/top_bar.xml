@@ -19,6 +19,14 @@
             android:textSize="18sp" />
 
         <Button
+            android:id="@+id/epgButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="100dp"
+            android:text="@string/epg"
+            android:textSize="18sp" />
+
+        <Button
             android:id="@+id/moviesButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
