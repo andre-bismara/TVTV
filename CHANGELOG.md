@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.7.4
+- Se o app fechar por erro, na próxima abertura mostra o texto do erro (para diagnosticar o reinício ao segurar OK nos episódios).
+
 ## v1.7.3
 - Botões de temporada: texto sempre visível (cor do texto corrigida) e cor de foco própria de cada tema.
 

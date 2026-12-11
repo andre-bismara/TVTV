@@ -19,11 +19,42 @@ public class SplashActivity extends BaseActivity {
     private boolean ready = false;
     private boolean failed = false;
     private String failMessage = null;
+    private boolean blocked = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+        final java.io.File crash = new java.io.File(getFilesDir(), "crash.txt");
+        if (crash.exists()) {
+            String txt = "";
+            try {
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(crash));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = r.readLine()) != null) sb.append(line).append('\n');
+                r.close();
+                txt = sb.toString();
+            } catch (Exception ignored) {
+                // ignore
+            }
+            crash.delete();
+            blocked = true;
+            android.widget.TextView tv = new android.widget.TextView(this);
+            tv.setText(txt);
+            tv.setTextSize(11);
+            tv.setPadding(30, 20, 30, 20);
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.addView(tv);
+            new android.app.AlertDialog.Builder(this).setTitle("Erro anterior").setView(sv)
+                    .setPositiveButton("OK", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int w) {
+                            blocked = false;
+                            proceed();
+                        }
+                    }).setCancelable(false).show();
+        }
         View logo = findViewById(R.id.splashLogo);
         logo.setAlpha(0f);
         logo.animate().alpha(1f).setDuration(600).start();
@@ -53,7 +84,7 @@ public class SplashActivity extends BaseActivity {
     }
 
     private void proceed() {
-        if (finished || !minTimePassed || (!ready && !failed)) return;
+        if (finished || blocked || !minTimePassed || (!ready && !failed)) return;
         finished = true;
         if (ready) {
             startActivity(new Intent(this, MainActivity.class));
