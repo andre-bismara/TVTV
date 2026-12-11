@@ -175,6 +175,7 @@ public class PlayerActivity extends BaseActivity {
                     if (c != null && c.kind != Channel.LIVE) {
                         finishedPlaying = true;
                         Library.remove(c.url);
+                        if (c.kind == Channel.MOVIE) Library.removeFavorite(c);
                     }
                 }
             }

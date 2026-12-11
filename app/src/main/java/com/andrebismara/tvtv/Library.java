@@ -119,6 +119,18 @@ public final class Library {
         return added;
     }
 
+    /** Removes a favorite (used when a favorited movie is watched to the end). */
+    public static synchronized void removeFavorite(Channel c) {
+        Channel t = target(c);
+        String k = key(t);
+        if (!favKeys.contains(k)) return;
+        favKeys.remove(k);
+        for (int i = favs.size() - 1; i >= 0; i--) {
+            if (key(favs.get(i)).equals(k)) favs.remove(i);
+        }
+        saveFavs();
+    }
+
     public static synchronized List<Channel> favorites() {
         return new ArrayList<>(favs);
     }

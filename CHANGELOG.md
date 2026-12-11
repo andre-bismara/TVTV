@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.8.0
+- Filmes favoritos saem automaticamente dos favoritos quando o vídeo chega ao fim (séries e canais não são afetados).
+
 ## v1.7.5
 - Corrigido o fechamento do app ao focar/clicar numa temporada (troca de temporada durante o layout da lista).
 
