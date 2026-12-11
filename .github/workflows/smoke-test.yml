@@ -67,9 +67,7 @@ jobs:
             adb shell input tap $(python3 .github/tap_tab.py series séries); sleep 8
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
             echo "SERIES SCREEN TEXTS: $(grep -o 'text="[^"]*"' ui.xml | head -25 | tr '\n' ' ')"
-            for i in 1 2 3; do adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1; done
-            adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
-            adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 8
+            adb shell input tap $(python3 .github/tap_tab.py "serie de teste numero 1"); sleep 8
             adb shell dumpsys activity activities | grep -E "ResumedActivity" || true
             adb exec-out screencap -p > screen_season.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui.xml >/dev/null
