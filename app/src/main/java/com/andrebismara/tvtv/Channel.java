@@ -20,6 +20,8 @@ public class Channel {
     public String icon;
     /** Season number of an episode (0 when unknown). */
     public int season;
+    /** When the item was added on the server (unix seconds); 0 when unknown. */
+    public long added;
 
     public Channel(String name, String group, String url, int kind, String seriesId) {
         this(name, group, url, kind, seriesId, null);
@@ -39,6 +41,7 @@ public class Channel {
         c.suffix = s;
         c.icon = icon;
         c.season = season;
+        c.added = added;
         return c;
     }
 

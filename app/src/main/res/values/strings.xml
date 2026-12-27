@@ -74,4 +74,6 @@
     <string name="season_n">Season %1$d</string>
     <string name="season_unknown">Episodes</string>
     <string name="buffer_fmt">Video buffer: %1$d s</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
 </resources>

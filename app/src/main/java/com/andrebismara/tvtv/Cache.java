@@ -89,6 +89,8 @@ public final class Cache {
                     w.write(clean(ch.streamId));
                     w.write('\t');
                     w.write(clean(ch.icon));
+                    w.write('\t');
+                    w.write(Long.toString(ch.added));
                     w.write('\n');
                 }
             } finally {
@@ -118,7 +120,7 @@ public final class Cache {
                     String[] p = line.split("\t", -1);
                     if (p.length < 6) continue;
                     // Caches written before posters existed have no icon column: reload them.
-                    if (p.length < 7 && !name.equals("live")) {
+                    if (p.length < 8 && !name.equals("live")) {
                         f.delete();
                         return null;
                     }
@@ -131,6 +133,13 @@ public final class Cache {
                     Channel ch = new Channel(p[1], p[2], p[3].isEmpty() ? null : p[3], kind,
                             p[4].isEmpty() ? null : p[4], p[5].isEmpty() ? null : p[5]);
                     if (p.length > 6 && !p[6].isEmpty()) ch.icon = p[6];
+                    if (p.length > 7) {
+                        try {
+                            ch.added = Long.parseLong(p[7]);
+                        } catch (NumberFormatException ignored) {
+                            // unknown date
+                        }
+                    }
                     out.add(ch);
                 }
                 return out;

@@ -213,6 +213,7 @@ public final class IptvClient {
             String url = base + "/movie/" + enc(user) + "/" + enc(pass) + "/" + id + "." + ext;
             Channel mv = new Channel(o.optString("name", id), groupOf(cats, o), url, Channel.MOVIE, null);
             mv.icon = iconOf(o.optString("stream_icon"));
+            mv.added = o.optLong("added", 0);
             out.add(mv);
         }
         return out;
@@ -229,6 +230,7 @@ public final class IptvClient {
             if (id.isEmpty()) continue;
             Channel sr = new Channel(o.optString("name", id), groupOf(cats, o), null, Channel.SERIES, id);
             sr.icon = iconOf(o.optString("cover"));
+            sr.added = o.optLong("last_modified", 0);
             out.add(sr);
         }
         return out;
