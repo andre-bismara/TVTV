@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.9.6
+- Mesmo app da v1.9.5, para confirmar que a atualização instala por cima.
+
 ## v1.9.5
 - Assinatura fixa: a partir desta versão os novos APKs instalam por cima. Para instalar esta, desinstale a versão anterior uma única vez.
 
