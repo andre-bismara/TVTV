@@ -70,4 +70,5 @@
     <string name="auth_failed">Falha no login. Entre novamente.</string>
     <string name="season_n">Temporada %1$d</string>
     <string name="season_unknown">Episódios</string>
+    <string name="buffer_fmt">Buffer de vídeo: %1$d s</string>
 </resources>

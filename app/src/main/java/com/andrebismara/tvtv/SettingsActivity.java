@@ -15,6 +15,7 @@ public class SettingsActivity extends BaseActivity {
     private Button languageButton;
     private Button themeButton;
     private Button formatButton;
+    private Button bufferButton;
     private Button sortButton;
 
     @Override
@@ -26,6 +27,16 @@ public class SettingsActivity extends BaseActivity {
         languageButton = findViewById(R.id.languageButton);
         themeButton = findViewById(R.id.themeButton);
         formatButton = findViewById(R.id.formatButton);
+        bufferButton = findViewById(R.id.bufferButton);
+        bufferButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int cur = prefs.getInt("buffer_s", 30);
+                int next = cur < 30 ? 30 : cur < 45 ? 45 : cur < 60 ? 60 : 15;
+                prefs.edit().putInt("buffer_s", next).apply();
+                refreshLabels();
+            }
+        });
         sortButton = findViewById(R.id.sortButton);
         refreshLabels();
 
@@ -164,6 +175,7 @@ public class SettingsActivity extends BaseActivity {
         boolean ts = prefs.getBoolean("live_ts", true);
         formatButton.setText(getString(R.string.live_format_fmt,
                 getString(ts ? R.string.format_ts : R.string.format_hls)));
+        bufferButton.setText(getString(R.string.buffer_fmt, prefs.getInt("buffer_s", 30)));
         sortButton.setText(Session.sortLabel(this));
     }
 }

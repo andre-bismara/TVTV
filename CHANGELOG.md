@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.9.2
+- Configurações: opção de buffer de vídeo (15, 30, 45 ou 60 s; padrão 30 s). Início da reprodução mais rápido (1,5 s de buffer) e recuperação de travadas em 4 s.
+
 ## v1.9.1
 - Filmes que não iniciavam: indicador de carregamento, nova tentativa automática com outro identificador (VLC), decodificador de reserva, tempo de espera maior e mensagem de erro detalhada que não some sozinha.
 

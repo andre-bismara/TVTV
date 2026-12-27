@@ -116,8 +116,14 @@ public class PlayerActivity extends BaseActivity {
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(30000)
                 .setReadTimeoutMs(30000);
+        int bufMs = getSharedPreferences("tvtv", MODE_PRIVATE).getInt("buffer_s", 30) * 1000;
+        androidx.media3.exoplayer.DefaultLoadControl load = new androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(bufMs, bufMs, 1500, 4000)
+                .setTargetBufferBytes(80 * 1024 * 1024)
+                .build();
         player = new ExoPlayer.Builder(this, new androidx.media3.exoplayer.DefaultRenderersFactory(this)
                 .setEnableDecoderFallback(true))
+                .setLoadControl(load)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
                 .setSeekBackIncrementMs(10000)
                 .setSeekForwardIncrementMs(10000)
