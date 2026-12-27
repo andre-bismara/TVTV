@@ -64,7 +64,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-latest
+          - runner: macos-14
             arch: apple-silicon
           - runner: macos-15-intel
             arch: intel
@@ -117,6 +117,7 @@ jobs:
 
   release:
     needs: [windows, macos]
+    if: ${{ !cancelled() && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
