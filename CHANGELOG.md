@@ -1,13 +1,9 @@
 # Histórico de versões / Changelog
 
-## v1.9.4
-- A categoria escolhida fica destacada e o cursor não pula mais sozinho para a lista de itens: use a seta para a direita para ir aos itens.
-
 ## v1.9.3
-- Ordenação global (listas, busca e Configurações): A–Z, Z–A, mais recente e mais antigo. Ao abrir o app começa sempre em A–Z. Filmes e séries usam a data de inclusão do servidor (canais ao vivo não têm data).
-
-## v1.9.2
 - Configurações: opção de buffer de vídeo (15, 30, 45 ou 60 s; padrão 30 s). Início da reprodução mais rápido (1,5 s de buffer) e recuperação de travadas em 4 s.
+- Ordenação global (listas, busca e Configurações): A–Z, Z–A, mais recente e mais antigo. Ao abrir o app começa sempre em A–Z. Filmes e séries usam a data de inclusão do servidor (canais ao vivo não têm data).
+- A categoria escolhida fica destacada e o cursor não pula mais sozinho para a lista de itens: use a seta para a direita para ir aos itens.
 
 ## v1.9.1
 - Filmes que não iniciavam: indicador de carregamento, nova tentativa automática com outro identificador (VLC), decodificador de reserva, tempo de espera maior e mensagem de erro detalhada que não some sozinha.
