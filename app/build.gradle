@@ -10,8 +10,19 @@ android {
         applicationId 'com.andrebismara.tvtv'
         minSdk 21
         targetSdk 34
-        versionCode 27
-        versionName '1.9.3'
+        versionCode 28
+        versionName '1.9.5'
+    }
+
+    // Fixed key, so every new APK installs over the previous one.
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('signing/tvtv.p12')
+            storeType 'PKCS12'
+            storePassword 'tvtv-sideload'
+            keyAlias 'tvtv'
+            keyPassword 'tvtv-sideload'
+        }
     }
 
     buildTypes {
