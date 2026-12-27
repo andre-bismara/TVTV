@@ -114,14 +114,16 @@ public class PlayerActivity extends BaseActivity {
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent(IptvClient.USER_AGENT)
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(15000)
-                .setReadTimeoutMs(15000);
-        player = new ExoPlayer.Builder(this)
+                .setConnectTimeoutMs(30000)
+                .setReadTimeoutMs(30000);
+        player = new ExoPlayer.Builder(this, new androidx.media3.exoplayer.DefaultRenderersFactory(this)
+                .setEnableDecoderFallback(true))
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
                 .setSeekBackIncrementMs(10000)
                 .setSeekForwardIncrementMs(10000)
                 .build();
         playerView.setPlayer(player);
+        playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS);
 
         Channel first = current();
         boolean live = first == null || first.kind == Channel.LIVE;
@@ -152,7 +154,27 @@ public class PlayerActivity extends BaseActivity {
                         return;
                     }
                 }
-                showInfo(getString(R.string.playback_error, error.getErrorCodeName()));
+                if (c != null && !triedAlt && c.kind != Channel.LIVE && playingUrl != null) {
+                    // Some servers refuse unknown player names for movies: retry once as VLC.
+                    triedAlt = true;
+                    DefaultHttpDataSource.Factory vlc = new DefaultHttpDataSource.Factory()
+                            .setUserAgent("VLC/3.0.18 LibVLC/3.0.18")
+                            .setAllowCrossProtocolRedirects(true)
+                            .setConnectTimeoutMs(30000)
+                            .setReadTimeoutMs(30000);
+                    long pos = player.getCurrentPosition();
+                    player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource
+                            .Factory(vlc).createMediaSource(MediaItem.fromUri(playingUrl)), pos);
+                    player.prepare();
+                    player.setPlayWhenReady(true);
+                    return;
+                }
+                String detail = error.getErrorCodeName();
+                Throwable cause = error.getCause();
+                if (cause != null && cause.getMessage() != null) detail += " (" + cause.getMessage() + ")";
+                infoText.setText(getString(R.string.playback_error, detail));
+                infoText.setVisibility(TextView.VISIBLE);
+                handler.removeCallbacks(hideInfo);
             }
 
             @Override

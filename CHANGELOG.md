@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.9.1
+- Filmes que não iniciavam: indicador de carregamento, nova tentativa automática com outro identificador (VLC), decodificador de reserva, tempo de espera maior e mensagem de erro detalhada que não some sozinha.
+
 ## v1.9.0
 - Novo botão EPG no topo (ao lado de TV ao vivo): lista os canais e mostra a programação do canal selecionado; OK abre o canal.
 
