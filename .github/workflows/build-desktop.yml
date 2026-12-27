@@ -96,7 +96,7 @@ jobs:
         run: |
           python desktop/tests/mock.py &
           server=$!
-          sleep 3
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:8099/player_api.php >/dev/null && break; sleep 1; done
           export TVTV_DATA="$RUNNER_TEMP/data" TVTV_VLC_ARGS="--aout=dummy"
           desktop/dist/TVTV.app/Contents/MacOS/TVTV --selftest & app=$!
           ( sleep 300; kill $app ) 2>/dev/null & guard=$!

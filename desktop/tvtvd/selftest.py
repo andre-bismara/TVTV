@@ -51,7 +51,9 @@ def run(qt):
         login.password.setText("p")
         shot("01_login")
         login.login()
-        check("login", lambda: isinstance(window.top(), ui.Home))
+        if not check("login", lambda: isinstance(window.top(), ui.Home), 120):
+            log("login status: " + login.status.text())
+            raise SystemExit
         home = window.top()
         check("live list", lambda: len(home.visible) == 80)
         check("sorted A-Z", lambda: home.visible == sorted(home.visible, key=lambda c: c.name.lower()))
@@ -115,6 +117,8 @@ def run(qt):
         window.show()
         check("saved login and cache skip login", lambda: isinstance(window.top(), ui.Home))
         window.close()
+    except SystemExit:
+        pass
     except Exception:
         failures.append("exception")
         log(traceback.format_exc())
