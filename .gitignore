@@ -4,3 +4,8 @@ local.properties
 .idea/
 *.iml
 *.apk
+__pycache__/
+*.pyc
+desktop/build/
+desktop/dist/
+*.spec

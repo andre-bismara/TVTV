@@ -1,0 +1,134 @@
+name: Build desktop
+
+# Manual only: macOS and Windows minutes are expensive on private repositories.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install PySide6-Essentials python-vlc pyinstaller pillow
+      # Built before VLC is installed, so PyInstaller does not pick up a second copy of it.
+      - name: Build app
+        working-directory: desktop
+        run: >
+          pyinstaller --noconfirm --windowed --name TVTV
+          --icon ../app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          --add-data "${{ github.workspace }}/app/src/main/res;res" main.py
+      - name: Add VLC
+        shell: pwsh
+        run: |
+          choco install vlc -y --no-progress
+          $vlc = "C:\Program Files\VideoLAN\VLC"
+          New-Item -ItemType Directory desktop\dist\TVTV\vlc | Out-Null
+          Copy-Item "$vlc\libvlc.dll","$vlc\libvlccore.dll" desktop\dist\TVTV\vlc
+          Copy-Item "$vlc\plugins" desktop\dist\TVTV\vlc\plugins -Recurse
+          Remove-Item "$vlc" -Recurse -Force
+      - name: Self test (packaged app)
+        shell: pwsh
+        run: |
+          $server = Start-Process python -ArgumentList "desktop\tests\mock.py" -PassThru
+          Start-Sleep 3
+          $env:TVTV_DATA = "$env:RUNNER_TEMP\data"
+          $env:TVTV_REPORT = "$env:RUNNER_TEMP\report.txt"
+          $env:TVTV_VLC_ARGS = "--aout=dummy"
+          $app = Start-Process desktop\dist\TVTV\TVTV.exe -ArgumentList "--selftest" -PassThru
+          if (-not $app.WaitForExit(300000)) { $app.Kill(); Write-Host "self test timed out" }
+          Get-Content $env:TVTV_REPORT -ErrorAction SilentlyContinue
+          Stop-Process -Id $server.Id
+          if ($app.ExitCode -ne 0) { exit 1 }
+      - name: Build MSI
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          $ver = (Select-String -Path tvtvd\core.py -Pattern '^VERSION = "(.*)"').Matches[0].Groups[1].Value
+          wix build tvtv.wxs -arch x64 -d AppVersion=$ver -d SourceDir="$PWD\dist\TVTV" -o "TVTV-$ver-windows.msi"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: desktop/*.msi
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: apple-silicon
+          - runner: macos-15-intel
+            arch: intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install PySide6-Essentials python-vlc pyinstaller pillow
+      - name: Build app
+        working-directory: desktop
+        run: |
+          pyinstaller --noconfirm --windowed --name TVTV \
+            --osx-bundle-identifier com.andrebismara.tvtv \
+            --icon ../app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \
+            --add-data "$GITHUB_WORKSPACE/app/src/main/res:res" main.py
+      - name: Add VLC
+        working-directory: desktop
+        run: |
+          brew install --cask vlc
+          mkdir -p dist/TVTV.app/Contents/Resources/vlc
+          cp -R /Applications/VLC.app/Contents/MacOS/lib /Applications/VLC.app/Contents/MacOS/plugins \
+            dist/TVTV.app/Contents/Resources/vlc/
+          sudo rm -rf /Applications/VLC.app
+          codesign --force --deep --sign - dist/TVTV.app
+      - name: Self test (packaged app)
+        run: |
+          python desktop/tests/mock.py &
+          server=$!
+          sleep 3
+          export TVTV_DATA="$RUNNER_TEMP/data" TVTV_VLC_ARGS="--aout=dummy"
+          desktop/dist/TVTV.app/Contents/MacOS/TVTV --selftest & app=$!
+          ( sleep 300; kill $app ) 2>/dev/null & guard=$!
+          status=0; wait $app || status=$?
+          kill $guard $server 2>/dev/null || true
+          exit $status
+      - name: Build DMG
+        working-directory: desktop
+        run: |
+          ver=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' tvtvd/core.py)
+          mkdir dmg && cp -R dist/TVTV.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname TVTV -srcfolder dmg -ov -format UDZO "TVTV-$ver-mac-${{ matrix.arch }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.arch }}
+          path: desktop/*.dmg
+
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' desktop/tvtvd/core.py)
+          gh release delete "desktop-v$ver" --yes --cleanup-tag || true
+          gh release create "desktop-v$ver" out/* --latest=false --target "$GITHUB_SHA" \
+            --title "TVTV Desktop v$ver (Windows e macOS)" \
+            --notes "Windows: arquivo .msi. Mac: .dmg apple-silicon (M1 ou mais novo) ou intel. Os programas não têm certificado pago, então o sistema avisa na primeira abertura."
