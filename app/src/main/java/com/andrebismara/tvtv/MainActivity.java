@@ -124,7 +124,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 selectedGroup = categoryNames.get(position);
                 refresh();
-                channelList.requestFocus();
+                categoryAdapter.setMarked(position);
             }
         });
         channelList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -293,7 +293,6 @@ public class MainActivity extends BaseActivity implements Session.Listener {
             statusText.setText("");
             rebuildCategories();
             refresh();
-            channelList.requestFocus();
             return;
         }
         // Xtream: movies and series are fetched on first use, then kept in the cache.
@@ -403,6 +402,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
             }
         }
         categoryAdapter.notifyDataSetChanged();
+        categoryAdapter.setMarked(Math.max(0, categoryNames.indexOf(selectedGroup)));
     }
 
     private void refresh() {

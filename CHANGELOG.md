@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.9.4
+- A categoria escolhida fica destacada e o cursor não pula mais sozinho para a lista de itens: use a seta para a direita para ir aos itens.
+
 ## v1.9.3
 - Ordenação global (listas, busca e Configurações): A–Z, Z–A, mais recente e mais antigo. Ao abrir o app começa sempre em A–Z. Filmes e séries usam a data de inclusão do servidor (canais ao vivo não têm data).
 

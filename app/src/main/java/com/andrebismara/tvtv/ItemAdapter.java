@@ -20,6 +20,15 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
     private final int minHeightPx;
     private TvList list;
     private boolean poster;
+    private int marked = -1;
+
+    /** Row shown as "selected" even when it has no focus (the chosen category). */
+    public void setMarked(int position) {
+        int old = marked;
+        marked = position;
+        if (old >= 0 && old < getItemCount()) notifyItemChanged(old);
+        if (position >= 0 && position < getItemCount()) notifyItemChanged(position);
+    }
     private int span = 4;
 
     public void setPoster(boolean p, int span) {
@@ -74,7 +83,13 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
         StateListDrawable d = new StateListDrawable();
         d.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(pre));
         d.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(foc));
-        d.addState(new int[]{}, new ColorDrawable(ThemeHelper.color(c, android.R.attr.colorBackground) | 0xFF000000));
+        int bgc = ThemeHelper.color(c, android.R.attr.colorBackground) | 0xFF000000;
+        int acc = ThemeHelper.color(c, android.R.attr.colorAccent) | 0xFF000000;
+        int mix = 0xFF000000 | (((((bgc >> 16) & 255) + ((acc >> 16) & 255)) / 2) << 16)
+                | (((((bgc >> 8) & 255) + ((acc >> 8) & 255)) / 2) << 8)
+                | ((((bgc) & 255) + ((acc) & 255)) / 2);
+        d.addState(new int[]{android.R.attr.state_activated}, new ColorDrawable(mix));
+        d.addState(new int[]{}, new ColorDrawable(bgc));
         t.setBackground(d);
         t.setFocusable(true);
         t.setClickable(true);
@@ -162,6 +177,7 @@ public class ItemAdapter<T> extends RecyclerView.Adapter<ItemAdapter.Holder> {
         T item = items.get(position);
         if (h.image == null) marquee(h.text, false);
         h.text.setText(String.valueOf(item));
+        if (h.image == null) h.itemView.setActivated(position == marked);
         if (h.image != null) {
             Posters.load(h.image, item instanceof Channel ? ((Channel) item).icon : null);
         }
