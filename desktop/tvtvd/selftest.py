@@ -1,4 +1,5 @@
 """Drives the real window against the mock server (tests/mock.py). Used here and in CI."""
+import faulthandler
 import os
 import time
 import traceback
@@ -14,6 +15,9 @@ def run(qt):
     shots = os.environ.get("TVTV_SHOTS")
     report = os.environ.get("TVTV_REPORT")
     failures = []
+    # If something hangs, print where before the CI guard kills the process.
+    hang = open(report + ".hang", "w") if report else None
+    faulthandler.dump_traceback_later(240, exit=True, **({"file": hang} if hang else {}))
 
     def log(text):
         print(text, flush=True)
@@ -99,8 +103,8 @@ def run(qt):
         window.back()
         check("back to home", lambda: window.top() is home)
 
-        media = window.player.media
-        playing = lambda: str(media.get_state()) == "State.Playing" and media.get_time() > 500
+        playing = lambda: (str(window.player.media.get_state()) == "State.Playing"
+                           and window.player.media.get_time() > 500)
         window.open_item(home.visible, 0, False)
         check("live playback", playing, 30)
         shot("08_player")

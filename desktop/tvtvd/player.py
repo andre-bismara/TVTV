@@ -1,6 +1,7 @@
 """Video screen built on libVLC, with the live bar (guide) and the movie / episode controls."""
 import os
 import sys
+import threading
 import time
 
 import vlc
@@ -124,7 +125,6 @@ class Player(QWidget):
                              (self.btn_back, "✕ " + tr("back"))):
             button.setText(text)
         self.volume_label.setText("🔊 " + tr("volume"))
-        self._attach()
         self.tick.start()
         self.play(index)
         self.show_bar()
@@ -152,6 +152,7 @@ class Player(QWidget):
         return url
 
     def _start(self, url, position_ms=0):
+        self._discard()
         media = self.vlc.media_new(url)
         seconds = self.app.settings["buffer_s"]
         media.add_option(":http-user-agent=" + core.USER_AGENT)
@@ -162,7 +163,20 @@ class Player(QWidget):
             media.add_option(":start-time=%.1f" % (position_ms / 1000))
         self.media.set_media(media)
         self.media.play()
+        self.media.audio_set_mute(False)
         self.media.audio_set_volume(self.volume.value())
+
+    def _discard(self):
+        """Replaces the VLC player. Stopping one in place on the UI thread can deadlock on macOS."""
+        old = self.media
+        old.audio_set_mute(True)
+        self.media = self.vlc.media_player_new()
+        self._attach()
+
+        def close():
+            old.stop()
+            old.release()
+        threading.Thread(target=close, daemon=True).start()
 
     def play(self, index):
         if not self.playlist:
@@ -234,7 +248,7 @@ class Player(QWidget):
             return
         if not self.finished:
             self.finished = True
-            self.media.stop()
+            self._discard()
             self.info.setText(self.app.tr("playback_error", c.name))
             self.info.show()
             self.hide_info.stop()
@@ -256,7 +270,7 @@ class Player(QWidget):
         self.finished = True
         self.epg_token += 1
         self.tick.stop()
-        self.media.stop()
+        self._discard()
 
     def leave(self):
         self.stop()

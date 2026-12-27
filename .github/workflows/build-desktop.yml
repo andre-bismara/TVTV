@@ -97,11 +97,12 @@ jobs:
           python desktop/tests/mock.py &
           server=$!
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:8099/player_api.php >/dev/null && break; sleep 1; done
-          export TVTV_DATA="$RUNNER_TEMP/data" TVTV_VLC_ARGS="--aout=dummy"
+          export TVTV_DATA="$RUNNER_TEMP/data" TVTV_VLC_ARGS="--aout=dummy" TVTV_REPORT="$RUNNER_TEMP/report.txt"
           desktop/dist/TVTV.app/Contents/MacOS/TVTV --selftest & app=$!
           ( sleep 300; kill $app ) 2>/dev/null & guard=$!
           status=0; wait $app || status=$?
           kill $guard $server 2>/dev/null || true
+          cat "$RUNNER_TEMP/report.txt.hang" 2>/dev/null || true
           exit $status
       - name: Build DMG
         working-directory: desktop
