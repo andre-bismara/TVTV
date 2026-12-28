@@ -76,4 +76,13 @@
     <string name="buffer_fmt">Video buffer: %1$d s</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_title">Update available</string>
+    <string name="update_message">Version %1$s of TVTV is available. Install it now?</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_none">You already have the latest version</string>
+    <string name="update_failed">Could not check or install the update</string>
+    <string name="update_allow">Allow TVTV to install apps (unknown sources), then open it again</string>
 </resources>

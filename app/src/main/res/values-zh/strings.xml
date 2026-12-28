@@ -70,4 +70,13 @@
     <string name="auth_failed">登录失败，请重新登录。</string>
     <string name="season_n">第 %1$d 季</string>
     <string name="season_unknown">剧集</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_title">有可用更新</string>
+    <string name="update_message">TVTV %1$s 版本已发布，现在安装吗？</string>
+    <string name="update_now">立即更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_downloading">正在下载更新…</string>
+    <string name="update_none">已是最新版本</string>
+    <string name="update_failed">无法检查或安装更新</string>
+    <string name="update_allow">请允许 TVTV 安装应用（未知来源），然后重新打开</string>
 </resources>

@@ -112,6 +112,12 @@ public class SettingsActivity extends BaseActivity {
                         .show();
             }
         });
+        findViewById(R.id.updateButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Updater.check(SettingsActivity.this, true);
+            }
+        });
         findViewById(R.id.refreshButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

@@ -56,3 +56,17 @@ jobs:
             --title "TVTV v$VER" \
             --notes "$(printf 'Debug APK v%s (commit %s)\n\n' "$VER" "${GITHUB_SHA::7}"; cat CHANGELOG.md)" \
             --target "$GITHUB_SHA"
+
+      # The app looks for updates here: a public repository holding only the APK and update.json.
+      - name: Publish update for the in-app updater
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "RELEASES_TOKEN not set: update not published"; exit 0; fi
+          VER=$(grep -m1 versionName app/build.gradle | sed "s/.*'\(.*\)'.*/\1/")
+          CODE=$(grep -m1 versionCode app/build.gradle | sed "s/[^0-9]//g")
+          SHA=$(sha256sum TVTV.apk | cut -d' ' -f1)
+          printf '{"versionCode":%s,"versionName":"%s","sha256":"%s"}\n' "$CODE" "$VER" "$SHA" > update.json
+          gh release delete "v$VER" -R andre-bismara/TVTV-releases --yes --cleanup-tag || true
+          gh release create "v$VER" TVTV.apk update.json -R andre-bismara/TVTV-releases \
+            --title "TVTV v$VER" --notes "TVTV v$VER"

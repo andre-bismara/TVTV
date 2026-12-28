@@ -70,4 +70,13 @@
     <string name="auth_failed">No se pudo iniciar sesión. Inicia sesión de nuevo.</string>
     <string name="season_n">Temporada %1$d</string>
     <string name="season_unknown">Episodios</string>
+    <string name="update_check">Buscar actualizaciones</string>
+    <string name="update_title">Actualización disponible</string>
+    <string name="update_message">La versión %1$s de TVTV está disponible. ¿Instalar ahora?</string>
+    <string name="update_now">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_downloading">Descargando la actualización…</string>
+    <string name="update_none">Ya tienes la versión más reciente</string>
+    <string name="update_failed">No se pudo comprobar o instalar la actualización</string>
+    <string name="update_allow">Permite que TVTV instale apps (orígenes desconocidos) y ábrela de nuevo</string>
 </resources>

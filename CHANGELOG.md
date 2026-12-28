@@ -1,5 +1,8 @@
 # Histórico de versões / Changelog
 
+## v1.10.0
+- Atualização pelo próprio app: verifica uma vez por dia se há versão nova, pergunta e instala por cima. Botão "Procurar atualização" nas Configurações. Depende do repositório público TVTV-releases.
+
 ## v1.9.6
 - Mesmo app da v1.9.5, para confirmar que a atualização instala por cima.
 

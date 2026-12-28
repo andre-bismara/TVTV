@@ -10,8 +10,8 @@ android {
         applicationId 'com.andrebismara.tvtv'
         minSdk 21
         targetSdk 34
-        versionCode 29
-        versionName '1.9.6'
+        versionCode 30
+        versionName '1.10.0'
     }
 
     // Fixed key, so every new APK installs over the previous one.

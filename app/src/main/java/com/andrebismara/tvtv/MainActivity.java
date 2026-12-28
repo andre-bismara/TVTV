@@ -173,6 +173,7 @@ public class MainActivity extends BaseActivity implements Session.Listener {
     protected void onResume() {
         super.onResume();
         if (channelAdapter == null) return;
+        Updater.check(this, false);
         Session.listener = this;
         Session.deliverPending();
         // Favorites / progress may have changed while another screen was open.

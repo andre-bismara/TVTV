@@ -1,4 +1,4 @@
-import json, struct, zlib
+import hashlib, json, struct, zlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -11,6 +11,17 @@ def png(w=300, h=450):
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/update/"):
+            apk = open("update.apk", "rb").read()
+            if self.path.endswith("json"):
+                apk = json.dumps({"versionCode": 999, "versionName": "99.0",
+                                  "sha256": hashlib.sha256(apk).hexdigest()}).encode()
+            print("UPDATE", self.path, flush=True)
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(apk)))
+            self.end_headers()
+            self.wfile.write(apk)
+            return
         if self.path.startswith("/img/"):
             b = png()
             print("IMG", self.path, flush=True)
